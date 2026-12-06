@@ -230,6 +230,9 @@ importers:
       '@void/react':
         specifier: 1.9.1
         version: 1.9.1(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.1))(oxc-transform-react@0.156.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(void@1.9.1(@types/node@24.19.2)(@vitest/browser-preview@5.1.1)(@vitest/ui@5.1.1)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.1))(arktype@2.2.9)(kysely@0.29.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(valibot@1.5.0(typescript@7.0.2))(vitest@5.1.1)(workerd@1.20261113.1)(zod@4.6.7))
+      miniflare:
+        specifier: 5.20261110.1-beta
+        version: 5.20261110.1-beta(@types/node@24.19.2)
       oxc-transform-react:
         specifier: '>=0.152.0 <0.157.0'
         version: 0.156.0
