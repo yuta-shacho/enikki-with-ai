@@ -74,6 +74,7 @@ Web と CLI は同じリポジトリに置き、pnpm の workspace でまとめ�
 │   │   └── adapter/      D1 と R2 の読み書きの実装
 │   ├── db/schema.ts      D1 の表
 │   ├── db/migrations/    マイグレーション（void db generate が作る）
+│   ├── e2e/              E2E のテスト（Playwright Test）
 │   └── void.config.ts    void とログインの設定
 ├── cli/                  CLI（npm で配る）
 │   ├── src/              CLI のコード
@@ -87,7 +88,7 @@ Web と CLI は同じリポジトリに置き、pnpm の workspace でまとめ�
 
 - `domain/`: 絵日記、ハンコ、API キー、消費トークン量の型と、状態を変える関数を置く。D1 と R2 は読み書きしない。「その日の絵日記を読む」「絵日記を保存する」のような読み書きの型（resolver と store）もここに置き、実装は `adapter/` に置く
 - `usecase/`: 読み書きの型を通して値を読み、`domain/` の関数に渡し、返ってきた状態を保存する。画面の `.server.ts`、画像のルート、API はここを呼ぶ
-- `adapter/`: `domain/` の読み書きの型を D1 と R2 で実装する。HTTP を受けるのは `pages/` の `.server.ts` と `routes/` なので、ここには D1 と R2 の実装だけを置く
+- `adapter/`: `domain/` の読み書きの型を D1 と R2 で実装する。HTTP を受けるのは `pages/` の `.server.ts` と `routes/` なので、ここには D1 と R2 の実装だけを置く。D1 を読み書きする関数は `db` を引数で受け取り、テストでは Miniflare で立てた D1 を渡す（[テスト](testing.md) の3章）
 
 Web の URL は、void が `pages/` と `routes/` の下のファイルの場所から決める。実装の入口は次のとおり。
 
