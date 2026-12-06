@@ -6,6 +6,7 @@
     "dev": "vp dev",
     "build": "vp build",
     "preview": "vp preview",
+    "e2e": "playwright test",
     "postinstall": "void prepare"
   },
   "dependencies": {
@@ -15,6 +16,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "@void/react": "1.9.1",
