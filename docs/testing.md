@@ -1,0 +1,106 @@
+# テスト
+
+テストの動かし方と書き方の決めごとをまとめる。コマンドは [開発環境と起動手順](dev-environment.md) の4章にある。
+
+## 1. テストの流れ
+
+![テストの流れ](diagrams/test-flow.excalidraw.svg)
+
+コマンドごとに、読む設定と動くファイルは次のとおり。
+
+![コマンドごとのテストの流れ](diagrams/test-commands.excalidraw.svg)
+
+- `vp test` は Node.js の上で動き、Worker は起動しない。D1 が要るテストだけ、テストの中で Miniflare を起動する
+- `vp run e2e` では、Playwright Test が `vp dev` を起動して、ブラウザと API で確かめる。`vp dev` がすでに起動していれば、そのサーバーを使う
+- テストを回す Node.js と順番は #13 で決める
+
+## 2. どこを何で確かめるか
+
+確かめたいことを上の質問から順に当てはめ、最初に「はい」になったところのテストで確かめる。
+
+![テストの選び方](diagrams/test-decision.excalidraw.svg)
+
+| 場所                  | 確かめ方                             | 見ること                                                                             |
+| --------------------- | ------------------------------------ | ------------------------------------------------------------------------------------ |
+| `src/server/domain/`  | 単体                                 | 状態を変える関数の返り値                                                             |
+| `src/server/usecase/` | 単体                                 | 読み書きの型に Map の偽物を渡して、手順を動かす                                      |
+| `src/server/adapter/` | 結合（Miniflare）                    | SQL と表の制約が D1 で効くか                                                         |
+| `routes/api/`         | 結合（Playwright Test の `request`） | API キーを付けて送ったときの、ステータスコードと返り値                               |
+| `src/components/`     | コンポーネント                       | props に合わせて、出るボタンや文字が変わるか                                         |
+| `pages/`              | E2E                                  | 画面をまたぐ操作や、タブと再読み込みが絡む動き                                       |
+| `cli/`                | 単体、結合                           | 計算は単体で確かめる。ファイルと通信は、一時フォルダとテスト用のサーバーを相手にする |
+
+- 画面の中の判断（`next` の検査、一言が140字までか）は関数に切り出して、単体で確かめる
+- コンポーネントは `react-dom/server` の `renderToStaticMarkup` で HTML にして確かめる
+- テストは確かめるコードの隣に `*.test.ts` か `*.test.tsx` で置く。`pages/` と `routes/` には置かない。void が、そこに置いたファイルを画面やルートとして扱うためだ
+- E2E は `web/e2e/` に `*.spec.ts` で置く
+
+[画面の設計](screen-design.md) の7章の場面のうち、次の5つは振り分けを決めた。残りの場面は、その画面を作る Issue で決める。
+
+| 場面                                              | 確かめ方                                                        |
+| ------------------------------------------------- | --------------------------------------------------------------- |
+| `/login?next=//evil.example` を開いてログインする | `next` を検査する関数の単体                                     |
+| 一言に141字を書いて送る                           | 140字までかの判断は単体。入力が残ってメッセージが出ることは E2E |
+| 2つのタブで AI タイプを切り替えて再読み込みする   | E2E                                                             |
+| ハンコを押していない絵日記を開く                  | コンポーネント。「一言」のボタンが出ないか                      |
+| ▶ の日を開き、ハンコを押してから一言を書く        | E2E                                                             |
+
+## 3. D1 と R2
+
+`adapter/` のテストは、Miniflare で立てた D1 を相手にする。`vi.mock()` で `void/db` を差し替えると SQL が D1 に届かず、正しいかを確かめられないためだ。Miniflare は Cloudflare の実行環境（workerd）と D1、R2 を手元で動かす道具で、`vp dev` も使っている。
+
+- `src/server/adapter/local-d1.ts` の `startLocalD1()` が D1 を立て、`db/migrations` を当てる
+- `adapter/` の関数は `db` を引数で受け取る。本番では `void/db` の `db` を、テストでは `createDb(d1)` を渡す。`void/db` の `db` は、リクエストを処理している間しか使えない
+- `adapter/` のテストは `adapter/` に置く。lint で `void/db` を import できるのは、`adapter/` と `db/` だけだ
+- R2 も、使う `adapter/` を書くときに、同じように Miniflare で立てる
+
+```ts
+// src/server/adapter/local-d1.test.ts を短くしたもの
+const local = await startLocalD1();
+const db = createDb(local.d1);
+await db.insert(messages).values({ text: "はじめての絵日記" });
+expect((await db.select().from(messages)).map((row) => row.text)).toEqual(["はじめての絵日記"]);
+```
+
+## 4. テストデータ
+
+- domain の値は、値を検査して型を付ける domain の関数で作る。`src/server/` では lint で `as` を禁止しているので、`as` で型を付けない
+- D1 の行は、テストの中で Drizzle の `insert` で入れる。既定の値を持つ行を返す関数を置き、確かめたい列だけを変える
+- 古い CLI からの提出を受け付けるかは、CLI のバージョンごとに送る JSON を fixture に残し、単体で確かめる
+- 絵の画像は、リポジトリに置いた1枚を使い回す
+- E2E のデータは、開発専用の画面のボタンで入れる。押し直しても同じ日の絵日記が重ならないようにする方法は、その画面を作るときに決める
+- `void db seed` は E2E の前に流さない。手元の DB を作り直すので、ログインした利用者とセッションも消える
+
+## 5. E2E とログイン
+
+[開発環境と起動手順](dev-environment.md) の5章の手順のうち、ログイン（2）と、手元の `enikki` での提出（4）は手で行い、残りは Playwright Test で自動にする。
+
+- ログインは手で1回だけする。ログインした状態を Playwright の `storageState` としてファイルに保存して使い回し、そのファイルは git に入れない
+- GitHub と Google のログインは自動にしない。自動にすると、本物のアカウントのパスワードをテストに持たせることになる
+- CLI の側は、`cli/` の結合テストで確かめる
+- ログインの準備は、ログインの画面を作る Issue で入れる。いまの `e2e/smoke.spec.ts` は、ログインの要らない見本の画面と API を開くだけだ
+- ブラウザは Chromium だけを使う。最初に1回、`vpx playwright install chromium` で入れる
+
+## 6. lint と型チェック
+
+- テストのファイルにも、ほかのコードと同じ lint のルールを当てる
+- `web/e2e/` と `web/playwright.config.ts` も、`web/tsconfig.json` の `include` に入れて型チェックする
+- `web/tsconfig.json` には Node.js の型が入っていないので、テストで `node:fs` を使うと型チェックが通らない。ファイルは Vite の `import.meta.glob` で読む
+
+## 7. 選ばなかった方法
+
+| 方法                                                 | 選ばなかった理由                                              |
+| ---------------------------------------------------- | ------------------------------------------------------------- |
+| `vi.mock()` で `void/db` を差し替える                | void の文書が勧める方法だが、SQL を確かめられない             |
+| `@cloudflare/vitest-pool-workers`                    | 0.23.0 は Vitest 4 向けで、Vite+ の Vitest 5.1.1 では使えない |
+| Vitest のブラウザモード                              | コンポーネントは、HTML にすれば Node.js で確かめられる        |
+| `better-sqlite3`                                     | D1 とは別の driver になり、本番と同じ書き方で確かめられない   |
+| `void/_env` の `withRuntimeEnv`                      | 動いたが、void の文書に載っていない                           |
+| メールとパスワードのログインを、手元でだけ有効にする | 方法が void の文書になく、設定を間違えると本番でも有効になる  |
+
+## 8. まだ確かめていないこと
+
+- Miniflare 5 はベータ版だ。`miniflare` は、void 1.9.1 が求める範囲（`^5.20261110.1-beta`）の下限の `5.20261110.1-beta` に固定した。void を上げるときは、`miniflare` も一緒に上げる
+- Miniflare で立てた R2 を、`void/storage` の `createStorage` に渡して使えるか
+- `createDb` が返す型と、既定の `db` の型が同じか
+- ログインした状態を保存して使い回す流れ
