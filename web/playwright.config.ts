@@ -5,5 +5,10 @@ export default defineConfig({
   use: { baseURL: "http://localhost:5173" },
   // 手元で vp dev を起動していれば、それを使う
   webServer: { command: "vp dev", url: "http://localhost:5173", reuseExistingServer: true },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: [
+    // API のテストはブラウザを使わないので、ブラウザを入れていない CI でも回せる
+    { name: "api", testDir: "e2e/api" },
+    // 画面のテストはログインが要るので、手元だけで回す（docs/testing.md の5章）
+    { name: "pages", testDir: "e2e/pages", use: { ...devices["Desktop Chrome"] } },
+  ],
 });

@@ -33,7 +33,7 @@
 - 画面の中の判断（`next` の検査、一言が140字までか）は関数に切り出して、単体で確かめる
 - コンポーネントは `react-dom/server` の `renderToStaticMarkup` で HTML にして確かめる
 - テストは確かめるコードの隣に `*.test.ts` か `*.test.tsx` で置く。`pages/` と `routes/` には置かない。void が、そこに置いたファイルを画面やルートとして扱うためだ
-- E2E は `web/e2e/` に `*.spec.ts` で置く
+- E2E は `*.spec.ts` で置く。API のテストは `web/e2e/api/`、画面のテストは `web/e2e/pages/` に置く。Playwright のプロジェクトも `api` と `pages` に分け、CI では `api` だけを回す
 
 [画面の設計](screen-design.md) の7章の場面のうち、次の5つは振り分けを決めた。残りの場面は、その画面を作る Issue で決める。
 
@@ -78,7 +78,7 @@ expect((await db.select().from(messages)).map((row) => row.text)).toEqual(["は�
 - ログインは手で1回だけする。ログインした状態を Playwright の `storageState` としてファイルに保存して使い回し、そのファイルは git に入れない
 - GitHub と Google のログインは自動にしない。自動にすると、本物のアカウントのパスワードをテストに持たせることになる
 - CLI の側は、`cli/` の結合テストで確かめる
-- ログインの準備は、ログインの画面を作る Issue で入れる。いまの `e2e/smoke.spec.ts` は、ログインの要らない見本の画面と API を開くだけだ
+- ログインの準備は、ログインの画面を作る Issue で入れる。いまの `e2e/api/hello.spec.ts` と `e2e/pages/top.spec.ts` は、ログインの要らない見本の API と画面を開くだけだ
 - ブラウザは Chromium だけを使う。最初に1回、`vpx playwright install chromium` で入れる
 
 ## 6. lint と型チェック
