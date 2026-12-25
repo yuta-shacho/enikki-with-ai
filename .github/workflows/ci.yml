@@ -150,3 +150,86 @@ jobs:
       # 飛ばしたジョブは skipped になり、成功として数える
       - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
         run: exit 1
+
+  # main に入るたびに Web をデプロイする（docs/ci-cd.md の5章）
+  deploy-web:
+    needs: all-green
+    # 飛ばしたジョブがあると、後ろのジョブも飛ぶ。all-green の結果を見て動かす
+    if: ${{ !cancelled() && needs.all-green.result == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    # migration の途中で止めないよう、前のデプロイが終わるのを待つ
+    concurrency:
+      group: deploy-web
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # lock がないと、void が Cloudflare に D1 などを新しく作ってしまう。最初の1回は手元でデプロイする
+      - if: hashFiles('web/void.lock.json') == ''
+        run: echo "::notice::web/void.lock.json がまだないので、デプロイを飛ばした（docs/ci-cd.md の5章）"
+      - if: hashFiles('web/void.lock.json') != ''
+        uses: voidzero-dev/setup-vp@f73b5bad028718b08aaee25279c97aecd73644b3 # v1.23.2
+        with:
+          node-version-file: .node-version
+          cache: true
+          run-install: false
+      - if: hashFiles('web/void.lock.json') != ''
+        run: vp install --frozen-lockfile
+      - if: hashFiles('web/void.lock.json') != ''
+        working-directory: web
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          # void が preview URL がないと言って止まったときだけ、Actions の variables に入れる
+          CLOUDFLARE_WORKERS_SUBDOMAIN: ${{ vars.CLOUDFLARE_WORKERS_SUBDOMAIN }}
+        run: vp exec void deploy --platform cloudflare
+
+  # cli/package.json の version を上げたら npm に公開する（docs/ci-cd.md の5章）
+  publish-cli:
+    needs: [changes, all-green]
+    if: ${{ !cancelled() && needs.all-green.result == 'success' && needs.changes.outputs.cli == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: npm-publish
+    concurrency:
+      group: publish-cli
+      cancel-in-progress: false
+    permissions:
+      contents: write # タグとリリースを作る
+      id-token: write # npm の trusted publishing
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: voidzero-dev/setup-vp@f73b5bad028718b08aaee25279c97aecd73644b3 # v1.23.2
+        with:
+          node-version-file: .node-version
+          cache: true
+          run-install: false
+      - run: vp install --frozen-lockfile
+      # npm に出ていないバージョンのときだけ、version を出力する
+      - id: version
+        working-directory: cli
+        run: |
+          name=$(node -p "require('./package.json').name")
+          v=$(node -p "require('./package.json').version")
+          if out=$(vp pm view "$name@$v" version 2>&1); then
+            echo "$name@$v は公開済みなので飛ばした"
+            exit 0
+          fi
+          case "$out" in
+            *ERR_PNPM_PACKAGE_NOT_FOUND*) echo "version=$v" >> "$GITHUB_OUTPUT" ;;
+            *ERR_PNPM_FETCH_404*) echo "::notice::$name は npm にまだないので、公開を飛ばした。最初の1回は手元から公開する（docs/ci-cd.md の5章）" ;;
+            *) echo "$out"; exit 1 ;;
+          esac
+      # pnpm が catalog: を実際のバージョンに置き換えて公開する
+      - if: steps.version.outputs.version != ''
+        working-directory: cli
+        run: vp pm publish --no-git-checks
+      - if: steps.version.outputs.version != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: enikki-cli@${{ steps.version.outputs.version }}
+        run: gh release create "$TAG" --target "$GITHUB_SHA" --generate-notes
