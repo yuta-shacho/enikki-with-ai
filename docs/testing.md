@@ -12,7 +12,7 @@
 
 - `vp test` は Node.js の上で動き、Worker は起動しない。D1 が要るテストだけ、テストの中で Miniflare を起動する
 - `vp run e2e` では、Playwright Test が `vp dev` を起動して、ブラウザと API で確かめる。`vp dev` がすでに起動していれば、そのサーバーを使う
-- テストを回す Node.js と順番は #13 で決める
+- CI でテストを回す Node.js とジョブの分け方は、[CI と CD](ci-cd.md) に書いた
 
 ## 2. どこを何で確かめるか
 

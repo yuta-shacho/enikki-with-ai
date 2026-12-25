@@ -180,7 +180,7 @@ Oxfmt の既定の設定を使い、import の並び替えだけを足す（`sor
 
 CI の設計（#13）
 
-- ルートで `vp check --deny-warnings` を打つ
+- ルートで `vp check --deny-warnings` を打つ。[CI と CD](ci-cd.md) の1章で、そのとおりにした
 
 テスト（#18）
 
