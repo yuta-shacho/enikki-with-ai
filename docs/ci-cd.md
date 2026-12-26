@@ -20,7 +20,7 @@ PR と main で回す検証（CI）と、デプロイと npm への公開（CD�
 ## 2. 動かすとき
 
 - PR と、main への push で動かす
-- ドキュメントだけを変えたときは、`check` だけを回す。ドキュメントとみなすのは `docs/`、`.md`、`.claude/skills/`、`.svg` だ
+- ドキュメントだけを変えたときは、`check` だけを回す。ドキュメントとみなすのは `docs/`（図の SVG も入る）、`.md`、`.claude/skills/` だ
 - `cli-node24` は、`cli/` か、共通のファイル（`pnpm-lock.yaml`、`pnpm-workspace.yaml`、ルートの `package.json`、ワークフロー）が変わったときだけ動かす
 - 変わったファイルは最初の `changes` のジョブで dorny/paths-filter を使って調べ、ほかのジョブは `if` で飛ばす。飛ばしたジョブは成功として数えるので、`all-green` は落ちない
 - PR に続けて push したら、前の実行を止める。main への push では止めない。main ではどのコミットも最後まで確かめる

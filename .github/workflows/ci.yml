@@ -38,7 +38,6 @@ jobs:
               - '!docs/**'
               - '!**/*.md'
               - '!.claude/skills/**'
-              - '!**/*.svg'
             cli:
               - 'cli/**'
               - 'pnpm-lock.yaml'
