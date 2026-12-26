@@ -185,10 +185,11 @@ jobs:
           CLOUDFLARE_WORKERS_SUBDOMAIN: ${{ vars.CLOUDFLARE_WORKERS_SUBDOMAIN }}
         run: vp exec void deploy --platform cloudflare
 
-  # cli/package.json の version を上げたら npm に公開する（docs/ci-cd.md の5章）
+  # main に入るたびに npm と比べ、まだ出ていない version なら公開する（docs/ci-cd.md の5章）
   publish-cli:
-    needs: [changes, all-green]
-    if: ${{ !cancelled() && needs.all-green.result == 'success' && needs.changes.outputs.cli == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    # 新しい API を使う CLI が先に出ないよう、Web のデプロイが成功してから動かす
+    needs: deploy-web
+    if: ${{ !cancelled() && needs.deploy-web.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: npm-publish

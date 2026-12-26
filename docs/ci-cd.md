@@ -93,7 +93,9 @@ void は Worker を上げる前に migration を流すので、少しの間、�
 
 ### CLI
 
-- `cli/package.json` の `version` は手で上げる。main に入ったら npm に出ているバージョンと比べ、違うときだけ公開する。npm は同じバージョンを2回公開できない
+- `cli/package.json` の `version` は手で上げる。main に入るたびに npm に出ているバージョンと比べ、違うときだけ公開する。npm は同じバージョンを2回公開できない
+- CLI のファイルが変わらない push でも比べる。待っている実行が取り消されても、次の実行で公開できるようにするためだ（2章）
+- 公開は Web のデプロイが成功してから行う。新しい API を使う CLI が、古い API のまま出ないようにするためだ
 - npm へは trusted publishing（OIDC）で公開する。ジョブに `id-token: write` と `environment: npm-publish` を付け、npm のトークンは GitHub に置かない。トークンを置かないので、漏れる心配がない
 - 公開できたら、タグ `enikki-cli@<バージョン>` と GitHub のリリースを作る。リリースの本文は `gh release create --generate-notes` で、前のタグからマージした PR の一覧にする
 - 準備として、`cli/package.json` に `repository` を書く。npm で Trusted Publisher を登録したら、2日以内に1回公開する。公開できたら、npm のパッケージの設定で「Require two-factor authentication and disallow tokens」を選ぶ
