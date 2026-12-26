@@ -30,7 +30,7 @@ PR と main で回す検証（CI）と、デプロイと npm への公開（CD�
 - Node.js は `.node-version` のバージョンを使う。`cli-node24` だけは 24 の最新を使う
 - Vite+ と Node.js は voidzero-dev/setup-vp で入れる。キャッシュは依存の `cache: true` だけを使う。Vite+ と Node.js 自体のキャッシュ（`cache-toolchain`）は、アプリが小さく効き目が薄いので使わない
 - 依存は `vp install --frozen-lockfile` で入れ、ロックファイルと違うバージョンが入らないようにする
-- ワークフローの権限は読み取りだけにする
+- ワークフローの権限は読み取りだけにする。書き込みが要る `publish-cli` にだけ、ジョブの中で `contents: write` と `id-token: write` を足す
 - どのジョブも30分で打ち切る。PR の CI は GitHub の上で1分ほどで終わる
 - 外部のアクションはタグではなくコミットの SHA で固定する。タグは付け替えられるためだ。SHA で固定すると新しいバージョンに上がらないので、Dependabot が毎週まとめて上げる（#48）
 - Dependabot は、新しいバージョンが出てから7日たったものだけを上げる。出たばかりのリリースが乗っ取られていたときに、見つかるのを待つためだ。急ぎの修正は手で上げる。npm の依存は void と Vite+ のリリースが多いので、Dependabot に上げさせず、手で上げる
@@ -72,7 +72,7 @@ ruleset は GitHub の画面で設定する。この CI を main にマージし
 - デプロイのジョブは CI と同じワークフローに置き、`all-green` が成功したあと、main への push のときだけ動かす
 - ジョブに `environment: production` を書き、デプロイの記録を GitHub の Deployments に残す。Web の利用者はバージョンを選べず、いつも最新を開くので、タグでバージョンを示す相手がいない。どれを出したかは commit で見分け、2回のデプロイの差分は2つの commit を比べて見る
 - デプロイは途中で止めない（`cancel-in-progress: false`）。`void deploy` は D1 の migration も流し、止められると、動いている Cloudflare のコマンドを打ち切る。途中で止めると、migration の途中で止まるおそれがある
-- `web/void.lock.json` はコミットする。void が決めた Cloudflare の設定の控えで、CI のデプロイも手元と同じ設定を使えるようにするためだ。Cloudflare のアカウント ID が公開されるが、ID だけでは操作できない。最初の1回は手元で `void deploy` し、D1 などの情報が入った lock をコミットしてから、CI でデプロイする。lock がまだないあいだは、CI はデプロイを飛ばす。lock がないまま `void deploy` を打つと、D1 などを Cloudflare に新しく作ってしまうためだ
+- `web/void.lock.json` はコミットする。void が決めた Cloudflare の設定の控えで、CI のデプロイも手元と同じ設定を使えるようにするためだ。Cloudflare のアカウント ID が公開されるが、ID だけでは操作できない。最初の1回は手元で `void deploy` し、D1 などの情報が入った lock をコミットしてから、CI でデプロイする。lock がまだないあいだは、CI はデプロイを飛ばす。最初のデプロイでは void がアカウントを選び、D1 などを用意して lock に書き足すが、CI で行うと書き足した lock が残らないためだ
 - GitHub の secret に入れるのは `CLOUDFLARE_API_TOKEN` だけにする。environment `production` の secret に入れ、デプロイのジョブだけが読めるようにする。権限は void の文書とコードが求める次の3つにする
   - Account Settings: Read
   - Workers Scripts: Edit
@@ -97,18 +97,26 @@ void は Worker を上げる前に migration を流すので、少しの間、�
 - CLI のファイルが変わらない push でも比べる。待っている実行が取り消されても、次の実行で公開できるようにするためだ（2章）
 - 公開は Web のデプロイが成功してから行う。新しい API を使う CLI が、古い API のまま出ないようにするためだ
 - npm へは trusted publishing（OIDC）で公開する。ジョブに `id-token: write` と `environment: npm-publish` を付け、npm のトークンは GitHub に置かない。トークンを置かないので、漏れる心配がない
-- 公開できたら、タグ `enikki-cli@<バージョン>` と GitHub のリリースを作る。リリースの本文は `gh release create --generate-notes` で、前のタグからマージした PR の一覧にする
-- 準備として、`cli/package.json` に `repository` を書く。npm で Trusted Publisher を登録したら、2日以内に1回公開する。公開できたら、npm のパッケージの設定で「Require two-factor authentication and disallow tokens」を選ぶ
+- 公開できたら、タグ `enikki-cli@<バージョン>` と GitHub のリリースを作る。リリースの本文は `gh release create --generate-notes` で、前のタグからマージした PR の一覧にする。公開のあとでリリースの作成だけが落ちたときは、再実行しても公開済みとして飛ばされるので、手で `gh release create` を打つ
+- 準備として、`cli/package.json` に `repository` を書いた。npm 側の準備は「最初の1回にすること」の4〜8にまとめた
 - `enikki-cli` は npm にまだないので、最初の1回は手元から公開することになりそう。npm の文書には書いておらず、まだ確かめていない。npm にまだないあいだは、CI は公開を飛ばす
 - 公開は `vp pm publish`（pnpm）で行う。npm の `publish` は `devDependencies` の `catalog:` を書き換えずに公開してしまう
 
 ### 最初の1回にすること
 
+Web の準備は、このワークフローを main に入れたらすぐに行う。
+
 1. Cloudflare で API トークンを作る。権限は上の3つにし、使えるアカウントはこのアプリのアカウントだけにする
-2. GitHub の **Settings** の **Environments** で `production` を作り、トークンを secret `CLOUDFLARE_API_TOKEN` として入れる
+2. GitHub の **Settings** の **Environments** で `production` を作り、トークンを secret `CLOUDFLARE_API_TOKEN` として入れる。「Deployment branches and tags」は **Selected branches and tags** にして `main` だけを足す。ほかのブランチの実行に secret を渡さないためだ
 3. 手元の `web/` で `vp exec void deploy` を打つ。書き足された `web/void.lock.json` をコミットし、PR で main に入れる
-4. 手元の `cli/` で `vp pm publish` を打ち、`enikki-cli` を npm に出す
-5. npm のパッケージの設定で、Trusted Publisher に GitHub Actions を登録する。ワークフローは `ci.yml`、environment は `npm-publish` にする
+
+CLI の準備は、CLI が使える形になり、最初のリリースを出すときに行う。今の `cli/` は雛形なので、まだ npm に出さない。
+
+4. GitHub の **Environments** で `npm-publish` を作り、「Deployment branches and tags」を `production` と同じく `main` だけにする
+5. 手元の `cli/` で `vp pm publish` を打ち、`enikki-cli` を npm に出す
+6. npm のパッケージの設定で、Trusted Publisher に GitHub Actions を登録する。ワークフローは `ci.yml`、environment は `npm-publish` にする
+7. 登録から2日以内に、`version` を上げた PR を main に入れ、CI から公開する
+8. CI から公開できたら、npm のパッケージの設定で「Require two-factor authentication and disallow tokens」を選ぶ
 
 ## 6. 選ばなかった方法
 

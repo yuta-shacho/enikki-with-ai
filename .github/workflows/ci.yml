@@ -166,7 +166,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # lock がないと、void が Cloudflare に D1 などを新しく作ってしまう。最初の1回は手元でデプロイする
+      # 最初のデプロイ（アカウントと D1 などの用意）は手元で行い、lock を入れてから CI でデプロイする
       - if: hashFiles('web/void.lock.json') == ''
         run: echo "::notice::web/void.lock.json がまだないので、デプロイを飛ばした（docs/ci-cd.md の5章）"
       - if: hashFiles('web/void.lock.json') != ''
