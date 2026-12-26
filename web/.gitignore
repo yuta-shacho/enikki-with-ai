@@ -9,9 +9,6 @@ dist
 *.tsbuildinfo
 .DS_Store
 
-# Cloudflare のアカウント ID が入る。コミットするかは #13 で決める
-void.lock.json
-
 # Playwright Test の結果
 test-results
 playwright-report

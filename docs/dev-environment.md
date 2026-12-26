@@ -142,7 +142,6 @@ pnpm dlx --package=vite-plus@1.8.0 vp migrate --no-interactive --no-hooks --no-a
 | --------------------------------------------- | --------------------------------------------------------------------- |
 | `web/.env`                                    | 手元用の OAuth アプリの値                                             |
 | `web/.void/`                                  | void が作る型と、手元の D1 と R2 のデータ。消すと手元のデータも消える |
-| `web/void.lock.json`                          | Cloudflare のアカウント ID。最初のデプロイのあとにコミットする（#46） |
 | `cli/.dev-config/`                            | 手元のサーバー用の API キー                                           |
 | `web/test-results/`、`web/playwright-report/` | Playwright Test の結果                                                |
 | `node_modules/`                               | 依存の実体                                                            |
@@ -153,7 +152,6 @@ pnpm dlx --package=vite-plus@1.8.0 vp migrate --no-interactive --no-hooks --no-a
 CI の設計（#13）は [CI と CD](ci-cd.md) に書いた。残りは次の Issue で扱う。
 
 - ビルドした結果に、5章の開発専用の画面が入っていないことを確かめる。その画面を作る Issue で、CI の `build` のジョブに足す
-- `void init` が作ったデプロイのワークフロー（`web/.github/`）は、中身をルートのワークフローに移してから消す（#46）
 
 ## 9. まだ確かめていないこと
 

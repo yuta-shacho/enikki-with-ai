@@ -2,6 +2,11 @@
   "name": "enikki-cli",
   "version": "0.0.0",
   "description": "AI が絵日記と消費トークン量を送るための CLI",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yuta-shacho/enikki-with-ai.git",
+    "directory": "cli"
+  },
   "files": [
     "dist"
   ],
