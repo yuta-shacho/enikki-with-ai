@@ -26,7 +26,8 @@ export default defineConfig({
 - `web/vite.config.ts` には `lint` と `fmt` を書かない。void と React の設定だけを置く
 - Vite+ はパッケージやディレクトリの中に置いた lint と整形の設定を読まない。`web/` で `vp check` を打っても、ルートの設定が使われる
 - カスタムルールはルートの `script/enikki.ts` に置く。ルールは `vite-plus/lint/plugins` で書き、`script/enikki.test.ts` で `vite-plus/lint/plugins-dev` の `RuleTester` を使ってテストする。ルートで `vp test` を打つと、このテストだけが走る（`test.include`）
-- ルートの `package.json` には `vite-plus` と `@cloudflare/oxlint-config` だけを入れ、`typescript` は入れない。入れると、プリセットが使う ESLint のプラグインが求める TypeScript（6.1 未満）と合わず、pnpm が警告を出す。ルートの型チェックは、Vite+ に入っている tsrs がする
+- ルートの `package.json` には `vite-plus`、`@cloudflare/oxlint-config`、`typescript` を入れる。`typescript` のバージョンは `pnpm-workspace.yaml` の `catalog` に書き、ルート、`web/`、`cli/` でそろえる。ルートに入れないと、ルートの `vp` には別のバージョンが付き、`cli/` で `vp pack` が落ちる。ルートの型チェックは、Vite+ に入っている tsrs がする
+- プリセットと一緒に、並び順を確かめる `eslint-plugin-perfectionist` が入る。このプラグインは TypeScript 6.1 未満を求めるので、pnpm が警告を出す。使っていないので、`pnpm-workspace.yaml` の `peerDependencyRules` で警告を消した。並び順のルールを使うときは、先に TypeScript 7 に対応したかを確かめる
 
 ## 2. lint のルール
 

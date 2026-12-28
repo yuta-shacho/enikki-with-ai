@@ -14,5 +14,13 @@ permissions:
   void:
     skills: true
 catalog:
+  typescript: ^7.0.2
   vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
   vite-plus: 1.8.0
+# 並び順の lint のプラグインが古い TypeScript を求める。使っていないので警告を消す（docs/lint-and-format.md の1章）
+peerDependencyRules:
+  allowedVersions:
+    "@typescript-eslint/utils>typescript": "7"
+    "@typescript-eslint/typescript-estree>typescript": "7"
+    "@typescript-eslint/tsconfig-utils>typescript": "7"
+    "@typescript-eslint/project-service>typescript": "7"
