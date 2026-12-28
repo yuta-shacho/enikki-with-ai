@@ -8,4 +8,9 @@ export default defineConfig({
   worker: {
     compatibility_date: "2026-02-24",
   },
+  cloudflare: {
+    routes: [{ pattern: "enikki.shatchi.dev", custom_domain: true }],
+    // workers.dev は使わず、本番のドメインだけで開く
+    workers_dev: false,
+  },
 });
