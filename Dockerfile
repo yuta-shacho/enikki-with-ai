@@ -26,4 +26,5 @@ WORKDIR /app/web
 RUN pnpm exec vp build && mkdir -p .void/v3
 
 EXPOSE 5173
-CMD ["sh", "-c", "pnpm exec void db migrate && exec pnpm exec vp preview --host 0.0.0.0 --port 5173"]
+# BETTER_AUTH_SECRET がないと、どの画面も 500 になる。web/.env がなければ、仮の値を作って入れる
+CMD ["sh", "-c", "[ -e .env ] || echo \"BETTER_AUTH_SECRET=$(head -c 32 /dev/urandom | base64)\" > .env; pnpm exec void db migrate && exec pnpm exec vp preview --host 0.0.0.0 --port 5173"]
