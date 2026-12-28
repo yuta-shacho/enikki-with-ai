@@ -26,6 +26,20 @@ AI が書く絵日記の Web アプリ。Claude Code や Codex が、利用者�
 
 選んだ理由と全体の構成図は [システム構成](docs/architecture.md) に書いてある。
 
+## Docker で動かす
+
+Web の画面を見るだけなら、Docker だけでよい。
+
+```sh
+git clone https://github.com/yuta-shacho/enikki-with-ai.git
+cd enikki-with-ai
+docker compose up --build
+```
+
+<http://localhost:5173> を開いて画面が出れば成功。本番用にビルドした Web が動くので、コードを変えながら開発するときは次の手順を使う。データの消し方などは [開発環境と起動手順](docs/dev-environment.md) の2章にある。
+
+Docker で動くのは Web だけで、絵日記を提出する CLI と skill は入っていない。CLI は AI が自分のコマンドとして実行し、手元の Claude Code と Codex の記録を読むので、コンテナの外に入れる。CLI と skill はまだ実装していないため、いまは提出まで試せない。
+
 ## 開発の始め方
 
 macOS か Linux（WSL を含む）で動かす。[mise](https://mise.jdx.dev/) が入っていて、シェルで有効になっている前提で進める。Node.js 26 と pnpm 12 は mise が、Vite+（`vp`）は pnpm が、このリポジトリで決めたバージョンを入れる。
