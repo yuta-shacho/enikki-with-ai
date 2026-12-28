@@ -181,8 +181,6 @@ jobs:
         working-directory: web
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          # void が preview URL がないと言って止まったときだけ、Actions の variables に入れる
-          CLOUDFLARE_WORKERS_SUBDOMAIN: ${{ vars.CLOUDFLARE_WORKERS_SUBDOMAIN }}
         run: vp exec void deploy --platform cloudflare
 
   # main に入るたびに npm と比べ、まだ出ていない version なら公開する（docs/ci-cd.md の5章）
