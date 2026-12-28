@@ -56,7 +56,7 @@
 
 ### Docker で動かす
 
-コードを変えずに動かすだけなら、mise を入れずに Docker だけで起動できる。リポジトリのルートで打つ。
+コードを変えずに Web を動かすだけなら、mise を入れずに Docker だけで起動できる。リポジトリのルートで打つ。
 
 ```sh
 docker compose up --build
@@ -67,20 +67,22 @@ docker compose up --build
 - 動くのは、本番用にビルドした Web だ。コードを変えても、ビルドし直すまで画面は変わらない。開発には `vp dev` を使う
 - `vp dev` と同じ 5173 番のポートを使うので、同時には動かせない
 - データは Docker の volume（コンテナを消しても残る保存場所）に入り、`vp dev` のデータとは別になる。消すときは `docker compose down --volumes` を打つ
+- CLI と skill はコンテナに入れない。AI が手元で `enikki` を実行し、`enikki` が手元の Claude Code と Codex の記録を読むためだ
 - データベースのコンテナは要らない。D1 と R2 は、void が同じコンテナの中で手元用に用意する
 
 ## 3. 環境変数
 
 手元の値は `web/.env` に書く。このファイルはコミットしない。
 
-| 名前                                                 | 中身                   | 手元       | 本番                                                   |
-| ---------------------------------------------------- | ---------------------- | ---------- | ------------------------------------------------------ |
-| `AUTH_GITHUB_CLIENT_ID`、`AUTH_GITHUB_CLIENT_SECRET` | GitHub が発行する      | `web/.env` | `void secret put`                                      |
-| `AUTH_GOOGLE_CLIENT_ID`、`AUTH_GOOGLE_CLIENT_SECRET` | Google が発行する      | `web/.env` | `void secret put`                                      |
-| `BETTER_AUTH_SECRET`                                 | セッションの署名に使う | 要らない   | void が最初のデプロイで作る                            |
-| `CLOUDFLARE_API_TOKEN`                               | デプロイに使う         | 要らない   | GitHub Actions の secret（[CI と CD](ci-cd.md) の5章） |
+| 名前                                                 | 中身                   | 手元                               | 本番                                                   |
+| ---------------------------------------------------- | ---------------------- | ---------------------------------- | ------------------------------------------------------ |
+| `AUTH_GITHUB_CLIENT_ID`、`AUTH_GITHUB_CLIENT_SECRET` | GitHub が発行する      | `web/.env`                         | `void secret put`                                      |
+| `AUTH_GOOGLE_CLIENT_ID`、`AUTH_GOOGLE_CLIENT_SECRET` | Google が発行する      | `web/.env`                         | `void secret put`                                      |
+| `BETTER_AUTH_SECRET`                                 | セッションの署名に使う | Docker で動かすときだけ `web/.env` | void が最初のデプロイで作る                            |
+| `CLOUDFLARE_API_TOKEN`                               | デプロイに使う         | 要らない                           | GitHub Actions の secret（[CI と CD](ci-cd.md) の5章） |
 
 - void が読むのは `web/.env` だけで、`.env.local` や `.env.example` は読まない
+- `BETTER_AUTH_SECRET` は、`vp dev` では void が仮の値を使うので書かなくてよい。Docker で使う `vp preview` では、ログインを実装したあとに値がないと、どの画面も 500 になる
 - 要る値の名前と型は `web/env.ts` に書いてコミットする
 - OAuth アプリは、GitHub と Google のそれぞれに手元用と本番用を作る。合わせて4つになる
 - Google の変数の名前は void の文書に例がなく、GitHub の名前の規則から当てはめた
@@ -173,7 +175,7 @@ pnpm dlx --package=vite-plus@1.8.0 vp migrate --no-interactive --no-hooks --no-a
 CI の設計（#13）は [CI と CD](ci-cd.md) に書いた。残りは次の Issue で扱う。
 
 - ビルドした結果に、5章の開発専用の画面が入っていないことを確かめる。その画面を作る Issue で、CI の `build` のジョブに足す
-- `docker-compose.yml` は `web/.env` の値をコンテナに渡していない。ログインを実装する Issue で、渡す設定を足す
+- `docker-compose.yml` は `web/.env` をコンテナに渡していない。ログインを実装する Issue（#63）で、`web/.env` をファイルのままマウントする設定を足す。環境変数として渡すと、`web/env.ts` に書いていない `BETTER_AUTH_SECRET` がアプリに届かない
 
 ## 9. まだ確かめていないこと
 
