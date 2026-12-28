@@ -12,5 +12,7 @@ export default defineConfig({
     routes: [{ pattern: "enikki.shatchi.dev", custom_domain: true }],
     // workers.dev は使わず、本番のドメインだけで開く
     workers_dev: false,
+    // 書かないと、秘密の値を足したあとのデプロイを void が止める。プレビューの URL も使わない
+    preview_urls: false,
   },
 });
