@@ -1,0 +1,7 @@
+# Node.js と pnpm のバージョンは .node-version と package.json から読む
+[settings]
+idiomatic_version_file_enable_tools = ["node", "pnpm"]
+
+# vp は pnpm install で入る。どのフォルダでもルートの vp を使う
+[env]
+_.path = ["{{config_root}}/node_modules/.bin"]
