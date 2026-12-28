@@ -1,0 +1,12 @@
+# 外部のアクションは SHA で固定しているので、Dependabot に上げさせる（docs/ci-cd.md の3章）
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns: ["*"]
+    cooldown:
+      default-days: 7
