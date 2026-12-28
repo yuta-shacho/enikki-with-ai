@@ -4,7 +4,7 @@ CLI が呼ぶ API と、画面に絵を返すルートの仕様をまとめる�
 
 ## 1. 概要
 
-ベース URL は `https://{サイトのドメイン}` にする。ドメインはまだ決めていない。
+ベース URL は `https://enikki.shatchi.dev` にする。
 
 | メソッド | パス                            | 説明                     | 認証     |
 | -------- | ------------------------------- | ------------------------ | -------- |
@@ -71,7 +71,7 @@ HTTP/1.1 409 Conflict
 Content-Type: application/problem+json
 
 {
-  "type": "https://{サイトのドメイン}/problems/enikki-stamped",
+  "type": "https://enikki.shatchi.dev/problems/enikki-stamped",
   "title": "ハンコが押された絵日記です",
   "status": 409,
   "detail": "2026-11-10 の claude_code の絵日記には、ハンコが押されています"
@@ -80,7 +80,7 @@ Content-Type: application/problem+json
 
 | キー     | 型      | 説明                                                                                                                                 |
 | -------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `type`   | string  | エラーの種類を表す URI。`https://{サイトのドメイン}/problems/{名前}`。CLI が見分けなくてよいエラーでは省き、`about:blank` として扱う |
+| `type`   | string  | エラーの種類を表す URI。`https://enikki.shatchi.dev/problems/{名前}`。CLI が見分けなくてよいエラーでは省き、`about:blank` として扱う |
 | `title`  | string  | 種類ごとに決まった、日本語の短い文                                                                                                   |
 | `status` | integer | HTTP のステータスと同じ値                                                                                                            |
 | `detail` | string  | このリクエストで何がおかしいかを書いた日本語の文。`500` では省く                                                                     |
@@ -184,7 +184,7 @@ HTTP/1.1 409 Conflict
 Content-Type: application/problem+json
 
 {
-  "type": "https://{サイトのドメイン}/problems/enikki-stamped",
+  "type": "https://enikki.shatchi.dev/problems/enikki-stamped",
   "title": "ハンコが押された絵日記です",
   "status": 409,
   "detail": "2026-11-10 の claude_code の絵日記には、ハンコが押されています"
@@ -271,7 +271,7 @@ HTTP/1.1 422 Unprocessable Content
 Content-Type: application/problem+json
 
 {
-  "type": "https://{サイトのドメイン}/problems/invalid-token-usages",
+  "type": "https://enikki.shatchi.dev/problems/invalid-token-usages",
   "title": "消費トークン量の値が正しくありません",
   "status": 422,
   "detail": "usages[0].inputTokens が0以上の整数ではありません"
@@ -329,7 +329,7 @@ WWW-Authenticate: Bearer error="invalid_token"
 Content-Type: application/problem+json
 
 {
-  "type": "https://{サイトのドメイン}/problems/invalid-api-key",
+  "type": "https://enikki.shatchi.dev/problems/invalid-api-key",
   "title": "API キーが見つかりません",
   "status": 401,
   "detail": "API キーを作り直した場合は、新しいキーを設定してください"
