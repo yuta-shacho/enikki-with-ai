@@ -63,13 +63,3 @@ export const tokenUsages = sqliteTable(
     check("token_usages_output_tokens_check", isTokenCount(table.outputTokens)),
   ],
 );
-
-// shortcut: void init の見本の表。もう使っていないが、マイグレーションは新しいコードより先に当たるので、
-// 使うのをやめたコードをデプロイしてから、次のデプロイで消す（docs/db-design.md の8章）
-export const messages = sqliteTable("messages", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
-  text: text("text").notNull(),
-  createdAt: text("created_at")
-    .notNull()
-    .default(sql`(datetime('now'))`),
-});
