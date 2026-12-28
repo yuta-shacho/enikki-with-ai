@@ -1,3 +1,6 @@
+# これより古い Homebrew 版の mise は、macOS で pnpm の署名を検証できずに失敗する
+min_version = "2026.12.2"
+
 # Node.js と pnpm のバージョンは .node-version と package.json から読む
 [settings]
 idiomatic_version_file_enable_tools = ["node", "pnpm"]
