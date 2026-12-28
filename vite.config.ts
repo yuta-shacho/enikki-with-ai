@@ -8,6 +8,7 @@ const ignorePatterns = [
   "docs/diagrams/**",
   "web/AGENTS.md",
   "web/db/migrations/**",
+  "web/void.lock.json",
 ];
 
 const server = "web/src/server";
