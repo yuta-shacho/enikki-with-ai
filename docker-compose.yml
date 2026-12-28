@@ -1,0 +1,12 @@
+services:
+  web:
+    build: .
+    init: true
+    ports:
+      - "127.0.0.1:5173:5173"
+    volumes:
+      # 手元の D1 と R2 のデータ
+      - void-data:/app/web/.void/v3
+
+volumes:
+  void-data:

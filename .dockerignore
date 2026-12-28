@@ -1,0 +1,23 @@
+.git
+.claude
+.github
+.vscode
+docs
+reports
+research_notes
+
+**/node_modules
+**/dist
+**/test-results
+**/playwright-report
+
+# 手元のデータ
+**/.void
+**/.wrangler
+**/.cloudflare
+**/.void-wrangler.jsonc
+
+# 秘密の値
+**/.env
+**/.env.*
+**/.dev-config
