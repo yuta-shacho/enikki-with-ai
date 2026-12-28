@@ -7,9 +7,17 @@
         "custom_domain": true
       }
     ],
-    "workers_dev": false
+    "workers_dev": false,
+    "preview_urls": false
   },
   "resolved": {
+    "routes": [
+      {
+        "pattern": "enikki.shatchi.dev",
+        "custom_domain": true
+      }
+    ],
+    "workers_dev": false,
     "account_id": "c7d569618b31cf7a3a1eaf39e13669cd",
     "compatibility_date": "2026-02-24",
     "d1_databases": [
@@ -21,13 +29,7 @@
       }
     ],
     "name": "web",
-    "routes": [
-      {
-        "pattern": "enikki.shatchi.dev",
-        "custom_domain": true
-      }
-    ],
-    "workers_dev": false
+    "preview_urls": false
   },
-  "text": "{\n  \"account_id\": \"c7d569618b31cf7a3a1eaf39e13669cd\",\n  \"compatibility_date\": \"2026-02-24\",\n  \"d1_databases\": [\n    {\n      \"binding\": \"DB\",\n      \"database_name\": \"web-db\",\n      \"database_id\": \"8617a6db-55bf-4b90-8806-e6d87a58a71b\",\n      \"migrations_dir\": \"./db/migrations\"\n    }\n  ],\n  \"name\": \"web\",\n  \"routes\": [\n    {\n      \"pattern\": \"enikki.shatchi.dev\",\n      \"custom_domain\": true\n    }\n  ],\n  \"workers_dev\": false\n}\n"
+  "text": "{\n  \"routes\": [\n    {\n      \"pattern\": \"enikki.shatchi.dev\",\n      \"custom_domain\": true\n    }\n  ],\n  \"workers_dev\": false,\n  \"account_id\": \"c7d569618b31cf7a3a1eaf39e13669cd\",\n  \"compatibility_date\": \"2026-02-24\",\n  \"d1_databases\": [\n    {\n      \"binding\": \"DB\",\n      \"database_name\": \"web-db\",\n      \"database_id\": \"8617a6db-55bf-4b90-8806-e6d87a58a71b\",\n      \"migrations_dir\": \"./db/migrations\"\n    }\n  ],\n  \"name\": \"web\",\n  \"preview_urls\": false\n}\n"
 }
