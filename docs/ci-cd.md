@@ -108,7 +108,7 @@ Web の準備は、このワークフローを main に入れたらすぐに行�
 
 1. Cloudflare で API トークンを作る。権限は上の3つにし、使えるアカウントはこのアプリのアカウントだけにする
 2. GitHub の **Settings** の **Environments** で `production` を作り、トークンを secret `CLOUDFLARE_API_TOKEN` として入れる。「Deployment branches and tags」は **Selected branches and tags** にして `main` だけを足す。ほかのブランチの実行に secret を渡さないためだ
-3. 手元の `web/` で `vp exec void deploy` を打つ。書き足された `web/void.lock.json` をコミットし、PR で main に入れる
+3. 手元の `web/` で `vp exec void deploy --platform cloudflare` を打つ。書き足された `web/void.lock.json` をコミットし、PR で main に入れる
 
 CLI の準備は、CLI が使える形になり、最初のリリースを出すときに行う。今の `cli/` は雛形なので、まだ npm に出さない。
 
