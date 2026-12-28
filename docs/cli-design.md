@@ -232,7 +232,7 @@ npm i -g enikki-cli@latest && enikki install-skill   # 更新する
 - 更新したら `enikki install-skill` も打ち直し、skill を新しくする
 - 新しいバージョンを知らせる仕組みは作らない。古い CLI からの提出も API が受け付ける（[API の設計](api-design.md) の6章）
 - sharp は OS ごとにビルド済みのものが npm から入るので、利用者のマシンではビルドしない
-- npm への公開の手順は #13 で決める
+- npm への公開の流れは [CI と CD](ci-cd.md) の5章に書いた
 
 ## 7. AI に渡す skill
 
