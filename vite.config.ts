@@ -90,11 +90,6 @@ export default defineConfig({
           ],
         },
       },
-      {
-        // shortcut: void init の見本の表を使っている。DB の設計の表に置き換えたら外す
-        files: ["web/pages/index.server.ts"],
-        rules: { "no-restricted-imports": "off" },
-      },
     ],
   },
   test: {

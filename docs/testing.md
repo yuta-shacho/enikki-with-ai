@@ -58,8 +58,9 @@
 // src/server/adapter/local-d1.test.ts を短くしたもの
 const local = await startLocalD1();
 const db = createDb(local.d1);
-await db.insert(messages).values({ text: "はじめての絵日記" });
-expect((await db.select().from(messages)).map((row) => row.text)).toEqual(["はじめての絵日記"]);
+await db.insert(userTable).values(user("user-a"));
+await db.insert(enikki).values(enikkiRow());
+expect(await db.select().from(enikki)).toEqual([enikkiRow({ stamp: null, comment: null })]);
 ```
 
 ## 4. テストデータ
@@ -78,7 +79,7 @@ expect((await db.select().from(messages)).map((row) => row.text)).toEqual(["は�
 - ログインは手で1回だけする。ログインした状態を Playwright の `storageState` としてファイルに保存して使い回し、そのファイルは git に入れない
 - GitHub と Google のログインは自動にしない。自動にすると、本物のアカウントのパスワードをテストに持たせることになる
 - CLI の側は、`cli/` の結合テストで確かめる
-- ログインの準備は、ログインの画面を作る Issue で入れる。いまの `e2e/api/hello.spec.ts` と `e2e/pages/top.spec.ts` は、ログインの要らない見本の API と画面を開くだけだ
+- ログインの準備は、ログインの画面を作る Issue で入れる。いまの `e2e/api/hello.spec.ts` と `e2e/pages/top.spec.ts` は、ログインの要らない見本の API と仮の画面を開くだけだ
 - ブラウザは Chromium だけを使う。最初に1回、`vpx playwright install chromium` で入れる
 
 ## 6. lint と型チェック

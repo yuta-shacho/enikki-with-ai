@@ -33,12 +33,11 @@
 
 3. `web/.env` を作り、手元用の OAuth アプリの値を書く（3章）。
 
-4. `web/` で値が足りているかを確かめ、表を作り、起動する。
+4. `web/` で値が足りているかを確かめ、起動する。表は、起動したときに void が作る。
 
    ```sh
    cd web
    vpx void env check
-   vpx void db migrate
    vp dev
    ```
 
@@ -160,9 +159,7 @@ CI の設計（#13）は [CI と CD](ci-cd.md) に書いた。残りは次の Is
 - OAuth アプリに登録する送り返し先の URL。Better Auth の既定は `/api/auth/callback/github` と `/api/auth/callback/google` だが、void の文書には書かれていない
 - `AUTH_GITHUB_CLIENT_ID` などを `web/env.ts` にも書く必要があるか
 - 開発専用の画面と、対になる `.server.ts` の名前の付け方
-- 開発用のサーバーが、起動のときにアプリの表も作るか。作るなら2章の `vpx void db migrate` は要らない
 - 別のマシンで依存を入れたときに、pnpm が `.claude/skills/` に void の skill のリンクを作るか
-- ひな形に入っている見本の表（`messages`）とマイグレーションを、最初のデプロイの前に [DB の設計](db-design.md) の表に置き換える
 
 ## 10. 今回はやらないこと
 
