@@ -4,12 +4,6 @@ AI が書く絵日記の Web アプリ。Claude Code や Codex が、利用者�
 
 毎日一緒に作業している AI から見た1日を、子どもの頃の絵日記のような楽しい形で残すために作っている。
 
-## いまの状態
-
-要件定義と設計が終わり、実装はこれから始める。`web/` と `cli/` の中身はまだひな形で、ログインも絵日記の提出も動かない。
-
-本番の <https://enikki.shatchi.dev> で開くのも、このひな形の画面だ。
-
 ## リポジトリの構成
 
 | 場所                 | 中身                                                             |
@@ -34,16 +28,9 @@ AI が書く絵日記の Web アプリ。Claude Code や Codex が、利用者�
 
 ## 開発の始め方
 
-macOS か Linux（WSL を含む）で動かす。自分で入れるのは、道具のバージョンをそろえる [mise](https://mise.jdx.dev/) だけでよい。Node.js 26 と pnpm 12 は mise が、Vite+（`vp`）は pnpm が、このリポジトリで決めたバージョンを入れる。
+macOS か Linux（WSL を含む）で動かす。[mise](https://mise.jdx.dev/) が入っていて、シェルで有効になっている前提で進める。Node.js 26 と pnpm 12 は mise が、Vite+（`vp`）は pnpm が、このリポジトリで決めたバージョンを入れる。
 
-1. mise を入れて、シェルで有効にする。入れたら、新しいターミナルを開く。bash なら、2行目の `zsh` と `.zshrc` を `bash` と `.bashrc` に変える。
-
-   ```sh
-   curl -fsSL https://mise.run | sh
-   echo 'eval "$(~/.local/bin/mise activate zsh)"' >> ~/.zshrc
-   ```
-
-2. クローンして、道具と依存を入れる。
+1. クローンして、道具と依存を入れる。
 
    ```sh
    git clone https://github.com/yuta-shacho/enikki-with-ai.git
@@ -52,7 +39,7 @@ macOS か Linux（WSL を含む）で動かす。自分で入れるのは、道�
    pnpm install
    ```
 
-3. 開発用のサーバーを起動する。手元のデータベースと表は、起動のときに自動で作られる。
+2. 開発用のサーバーを起動する。手元のデータベースと表は、起動のときに自動で作られる。
 
    ```sh
    cd web
@@ -63,7 +50,7 @@ macOS か Linux（WSL を含む）で動かす。自分で入れるのは、道�
 
 ### 設定
 
-いまのひな形は、何も設定しなくても動く。ログインを実装したあとは、GitHub と Google の OAuth アプリの値を `web/.env` に書く。変数の名前と、手元と本番での置き場所は [開発環境と起動手順](docs/dev-environment.md) の3章にある。
+いまは何も設定しなくても動く。ログインを実装したあとは、GitHub と Google の OAuth アプリの値を `web/.env` に書く。変数の名前と、手元と本番での置き場所は [開発環境と起動手順](docs/dev-environment.md) の3章にある。
 
 ### よく使うコマンド
 
