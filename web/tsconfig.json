@@ -11,7 +11,7 @@
     "jsx": "react-jsx"
   },
   "include": [
-    "auth.ts",
+    "env.ts",
     "src",
     "pages",
     "routes",

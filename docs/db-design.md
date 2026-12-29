@@ -180,7 +180,7 @@ GitHub と Google の両方でログインした人は、Better Auth の既定�
 
 確かめたこと
 
-- `db/schema.ts` から、void が作る `.void/better-auth-schema.ts` の `userTable` を読み込み、外部キーを書ける。このファイルは、認証を有効にしたときだけ作られる。そのため、ログインより先に `web/auth.ts` を置いた
+- `db/schema.ts` から、void が作る `.void/better-auth-schema.ts` の `userTable` を読み込み、外部キーを書ける。このファイルは、認証を有効にしたときだけ作られる。いまは `web/void.config.ts` の `auth` で有効にしている
 - Drizzle が作る SQL は、2章の定義と合っている。主キーの列にはすべて `NOT NULL` が付く。制約が D1 で効くことは `web/src/server/adapter/local-d1.test.ts` で確かめている
 
 まだ確かめていないこと
