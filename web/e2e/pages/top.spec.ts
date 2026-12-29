@@ -1,9 +1,9 @@
-// shortcut: 仮の画面を開いている。最初の画面を作ったら、その場面のテストに置き換える
 import { expect, test } from "@playwright/test";
 
-test("トップの画面が開く", async ({ page }) => {
+test("ログインせずに / を開くと、ログイン画面へ移る", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "AI が書く絵日記" })).toBeVisible();
+  await expect(page).toHaveURL("/login?next=%2F");
+  await expect(page.getByRole("button", { name: "GitHub でログイン" })).toBeVisible();
 });
 
 test("知らない URL を開くと、「ページが見つかりません」が 404 で出る", async ({ page }) => {
