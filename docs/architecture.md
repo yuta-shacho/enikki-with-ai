@@ -75,6 +75,7 @@ Web と CLI は同じリポジトリに置き、pnpm の workspace でまとめ�
 │   ├── db/schema.ts      D1 の表
 │   ├── db/migrations/    マイグレーション（void db generate が作る）
 │   ├── e2e/              E2E のテスト（Playwright Test）
+│   ├── auth.ts           ログインに失敗したときの戻り先
 │   ├── env.ts            要る環境変数の名前と型
 │   └── void.config.ts    void とログインの設定
 ├── cli/                  CLI（npm で配る）
