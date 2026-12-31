@@ -36,7 +36,7 @@ cd enikki-with-ai
 docker compose up --build
 ```
 
-<http://localhost:5173> を開いて画面が出れば成功。本番用にビルドした Web が動くので、コードを変えながら開発するときは次の手順を使う。データの消し方などは [開発環境と起動手順](docs/dev-environment.md) の2章にある。
+<http://localhost:5173> を開いて画面が出れば成功。本番用にビルドした Web が動くので、コードを変えながら開発するときは次の手順を使う。ログインも試すときは、先に下の「設定」のとおり `web/.env` を作る。データの消し方などは [開発環境と起動手順](docs/dev-environment.md) の2章にある。
 
 Docker で動くのは Web だけで、絵日記を提出する CLI と skill は入っていない。CLI は AI が自分のコマンドとして実行し、手元の Claude Code と Codex の記録を読むので、コンテナの外に入れる。CLI と skill はまだ実装していないため、いまは提出まで試せない。
 
@@ -53,7 +53,9 @@ macOS か Linux（WSL を含む）で動かす。[mise](https://mise.jdx.dev/) �
    pnpm install
    ```
 
-2. 開発用のサーバーを起動する。手元のデータベースと表は、起動のときに自動で作られる。
+2. GitHub と Google の OAuth アプリの値を `web/.env` に書く。中身は下の「設定」にある。
+
+3. 開発用のサーバーを起動する。手元のデータベースと表は、起動のときに自動で作られる。
 
    ```sh
    cd web
@@ -64,7 +66,16 @@ macOS か Linux（WSL を含む）で動かす。[mise](https://mise.jdx.dev/) �
 
 ### 設定
 
-いまは何も設定しなくても動く。ログインを実装したあとは、GitHub と Google の OAuth アプリの値を `web/.env` に書く。変数の名前と、手元と本番での置き場所は [開発環境と起動手順](docs/dev-environment.md) の3章にある。
+`web/.env` に次の4つを書く。1つでもないと、どの画面も開かない。ログインを試さないなら、値は `dummy` でもよい。
+
+```sh
+AUTH_GITHUB_CLIENT_ID=
+AUTH_GITHUB_CLIENT_SECRET=
+AUTH_GOOGLE_CLIENT_ID=
+AUTH_GOOGLE_CLIENT_SECRET=
+```
+
+OAuth アプリの作り方と、本番での置き場所は [開発環境と起動手順](docs/dev-environment.md) の3章にある。
 
 ### よく使うコマンド
 

@@ -4,6 +4,10 @@ services:
     init: true
     ports:
       - "127.0.0.1:5173:5173"
+    env_file:
+      # GitHub と Google のログインの値。なければ、画面は開くがログインはできない
+      - path: web/.env
+        required: false
     volumes:
       # 手元の D1 と R2 のデータ
       - void-data:/app/web/.void/v3

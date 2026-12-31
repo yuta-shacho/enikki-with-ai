@@ -3,7 +3,7 @@ import { sql } from "void/db";
 import type { AnyColumn } from "void/db";
 import { check, integer, primaryKey, sqliteTable, text } from "void/schema-d1";
 
-// Better Auth の表は void が web/auth.ts から作る（vp install か void prepare で書き出される）
+// Better Auth の表は void が web/void.config.ts の auth から作る（vp install か void prepare で書き出される）
 import { userTable } from "../.void/better-auth-schema";
 
 export const apiKeys = sqliteTable("api_keys", {

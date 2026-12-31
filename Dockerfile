@@ -25,6 +25,9 @@ WORKDIR /app/web
 # 先に作っておかないと、volume の持ち主が root になって書き込めない
 RUN pnpm exec vp build && mkdir -p .void/v3
 
+# ログインの値がないと、どの画面も 500 になるので、仮の値を入れておく。手元の web/.env があれば、docker-compose.yml が本物の値を渡す
+RUN printf 'AUTH_%s=dummy\n' GITHUB_CLIENT_ID GITHUB_CLIENT_SECRET GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET > .env
+
 EXPOSE 5173
-# BETTER_AUTH_SECRET がないと、どの画面も 500 になる。web/.env がなければ、仮の値を作って入れる
-CMD ["sh", "-c", "[ -e .env ] || echo \"BETTER_AUTH_SECRET=$(head -c 32 /dev/urandom | base64)\" > .env; pnpm exec void db migrate && exec pnpm exec vp preview --host 0.0.0.0 --port 5173"]
+# BETTER_AUTH_SECRET がなくても、どの画面も 500 になる。最初に起動したときに作る
+CMD ["sh", "-c", "grep -q ^BETTER_AUTH_SECRET= .env || echo \"BETTER_AUTH_SECRET=$(head -c 32 /dev/urandom | base64)\" >> .env; pnpm exec void db migrate && exec pnpm exec vp preview --host 0.0.0.0 --port 5173"]

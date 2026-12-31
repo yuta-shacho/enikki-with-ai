@@ -79,7 +79,7 @@ expect(await db.select().from(enikki)).toEqual([enikkiRow({ stamp: null, comment
 - ログインは手で1回だけする。ログインした状態を Playwright の `storageState` としてファイルに保存して使い回し、そのファイルは git に入れない
 - GitHub と Google のログインは自動にしない。自動にすると、本物のアカウントのパスワードをテストに持たせることになる
 - CLI の側は、`cli/` の結合テストで確かめる
-- ログインの準備は、ログインの画面を作る Issue で入れる。いまの `e2e/api/hello.spec.ts` と `e2e/pages/top.spec.ts` は、ログインの要らない見本の API と仮の画面を開くだけだ
+- ログインした状態を保存する準備は、まだない（#65）。いまの E2E は、ログインしなくても確かめられることだけを見る。ログインは、ボタンを押すと GitHub か Google の画面へ移るところまでを確かめる
 - ブラウザは Chromium だけを使う。最初に1回、`vpx playwright install chromium` で入れる
 
 ## 6. lint と型チェック

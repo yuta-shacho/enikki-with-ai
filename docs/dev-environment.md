@@ -47,12 +47,13 @@
 
 ### うまくいかないとき
 
-| 起きること                                    | 原因と直し方                                                                                                              |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `mise.toml is not trusted` と出る             | クローンしたあと、初めてフォルダに入ると出る。`mise install` を打てば、次からは出ない                                     |
-| `vp` が見つからない                           | mise を有効にする前から開いていたターミナルを使っているか、`pnpm install` をまだ打っていない                              |
-| `Node.js 24.22+ or 26.12+ is required` と出る | nvm などが入れた古い Node.js が使われている。新しいターミナルを開く。直らなければ、コマンドの前に `mise exec --` を付ける |
-| ポートが使われていて起動しない                | ポートは 5173 に固定してある。5173 を使っているほかのプロセスを止める                                                     |
+| 起きること                                                                    | 原因と直し方                                                                                                              |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `mise.toml is not trusted` と出る                                             | クローンしたあと、初めてフォルダに入ると出る。`mise install` を打てば、次からは出ない                                     |
+| `vp` が見つからない                                                           | mise を有効にする前から開いていたターミナルを使っているか、`pnpm install` をまだ打っていない                              |
+| `Node.js 24.22+ or 26.12+ is required` と出る                                 | nvm などが入れた古い Node.js が使われている。新しいターミナルを開く。直らなければ、コマンドの前に `mise exec --` を付ける |
+| ポートが使われていて起動しない                                                | ポートは 5173 に固定してある。5173 を使っているほかのプロセスを止める                                                     |
+| `AUTH_GITHUB_CLIENT_ID is required but missing` と出て、どの画面も 500 になる | `web/.env` がないか、3章の値が足りない。ログインしないなら、仮の値（`dummy` など）でも画面は開く                          |
 
 ### Docker で動かす
 
@@ -67,6 +68,7 @@ docker compose up --build
 - 動くのは、本番用にビルドした Web だ。コードを変えても、ビルドし直すまで画面は変わらない。開発には `vp dev` を使う
 - `vp dev` と同じ 5173 番のポートを使うので、同時には動かせない
 - データは Docker の volume（コンテナを消しても残る保存場所）に入り、`vp dev` のデータとは別になる。消すときは `docker compose down --volumes` を打つ
+- ログインするときは、起動する前に `web/.env` に値を書く（3章）。なければ仮の値で動き、画面は開くがログインはできない
 - CLI と skill はコンテナに入れない。AI が手元で `enikki` を実行し、`enikki` が手元の Claude Code と Codex の記録を読むためだ
 - データベースのコンテナは要らない。D1 と R2 は、void が同じコンテナの中で手元用に用意する
 
@@ -82,10 +84,25 @@ docker compose up --build
 | `CLOUDFLARE_API_TOKEN`                               | デプロイに使う         | 要らない   | GitHub Actions の secret（[CI と CD](ci-cd.md) の5章） |
 
 - void が読むのは `web/.env` だけで、`.env.local` や `.env.example` は読まない
-- `BETTER_AUTH_SECRET` は、`vp dev` では void が仮の値を使うので書かなくてよい。Docker で使う `vp preview` では、値がないとどの画面も 500 になる。そのため、`web/.env` がなければ、コンテナが起動するときに仮の値を作る
-- 要る値の名前と型は `web/env.ts` に書いてコミットする
-- OAuth アプリは、GitHub と Google のそれぞれに手元用と本番用を作る。合わせて4つになる
-- Google の変数の名前は void の文書に例がなく、GitHub の名前の規則から当てはめた
+- `BETTER_AUTH_SECRET` は、`vp dev` では void が仮の値を使うので書かなくてよい。Docker で使う `vp preview` では、値がないとどの画面も 500 になる。そのため、コンテナが最初に起動するときに作る
+- ログインの4つの値は、1つでもないとどの画面も 500 になる
+- 要る値の名前と型は `web/env.ts` に書いてコミットする。`void secret put` は `web/env.ts` に書いた名前しか受け付けない
+- `web/env.ts` で必須にした値が本番にないと、デプロイは止まる。値を足すときは、main に入れる前に、そのブランチの `web/` で `vpx void secret put <名前>` を打つ
+- `vpx void secret put` が `Not logged in` で止まったら、案内に出る `void account login` ではなく `vpx void connect --platform cloudflare` を打つ。デプロイ先を書いた `web/.void/project.json` は git に入らないので、クローンした直後のフォルダや新しいワークツリーにはない
+
+### OAuth アプリ
+
+GitHub と Google のそれぞれに手元用と本番用を作る。合わせて4つになる。
+
+- GitHub は、[Developer settings](https://github.com/settings/developers) の **OAuth Apps** で作る
+- Google は、[Google Auth Platform](https://console.cloud.google.com/auth/clients) の **Clients** で、種類を **Web application** にして作る。シークレットは作った直後にしか見られない。**Audience** は **External** にし、本番に出すときに **Publish app** を押す
+
+送り返し先の URL には次の値を登録する。Better Auth が、開いているサイトの URL から作る。
+
+|        | 手元                                             | 本番                                                  |
+| ------ | ------------------------------------------------ | ----------------------------------------------------- |
+| GitHub | `http://localhost:5173/api/auth/callback/github` | `https://enikki.shatchi.dev/api/auth/callback/github` |
+| Google | `http://localhost:5173/api/auth/callback/google` | `https://enikki.shatchi.dev/api/auth/callback/google` |
 
 ## 4. ふだん使うコマンド
 
@@ -145,7 +162,7 @@ void は名前が `.dev.ts` や `.dev.tsx` で終わる画面とルートを本�
 | `cli/` の `@types/node` を 24 のものにする                                     | 開発は 26 でするので、24 にない関数を書いても手元では動く。型チェックで、書いた時点で気づけるようにする                                                                                                                                                                                                                                                  |
 | CI で CLI のテストを Node.js 24 でも動かす                                     | 同じ関数の動きが 24 と 26 で違うことは、型チェックでは気づけない                                                                                                                                                                                                                                                                                         |
 | void は `^` を付けずに書き、Vite+ は `pnpm-workspace.yaml` の `catalog` に書く | void は本番の動きを左右するので固定する。Vite+ は、`vp migrate` で上げたときに書かれる形に合わせる                                                                                                                                                                                                                                                       |
-| OAuth アプリを手元用と本番用に分ける                                           | GitHub の OAuth アプリには、送り返す先の URL を1つしか登録できない。分けておけば、手元の `web/.env` の値が漏れても本番のログインに関わらない                                                                                                                                                                                                             |
+| OAuth アプリを手元用と本番用に分ける                                           | 手元の `web/.env` の値が漏れても本番のログインに関わらない                                                                                                                                                                                                                                                                                               |
 | ポートを 5173 に固定する                                                       | OAuth の送り返し先と `ENIKKI_API_URL` が 5173 を前提にしている                                                                                                                                                                                                                                                                                           |
 | 過去の日付のデータは開発専用の画面から入れる                                   | `void db seed` は手元の D1 を空にするので、ログインで作った利用者と API キーが消える。SQL を流す方法では R2 に絵を置けない。本番を写す方法は、公開の前には使えない                                                                                                                                                                                       |
 | `web/void.lock.json` は、最初のデプロイのあとにコミットする                    | CI のデプロイが手元と同じ設定を使うためだ。Cloudflare のアカウント ID が公開されるが、ID だけでは操作できない（[CI と CD](ci-cd.md) の5章）。それまでは git に入れない                                                                                                                                                                                   |
@@ -175,12 +192,9 @@ pnpm dlx --package=vite-plus@1.8.0 vp migrate --no-interactive --no-hooks --no-a
 CI の設計（#13）は [CI と CD](ci-cd.md) に書いた。残りは次の Issue で扱う。
 
 - ビルドした結果に、5章の開発専用の画面が入っていないことを確かめる。その画面を作る Issue で、CI の `build` のジョブに足す
-- `docker-compose.yml` は `web/.env` をコンテナに渡していない。ログインを実装する Issue（#63）で、`web/.env` をファイルのままマウントする設定を足す。環境変数として渡すと、`web/env.ts` に書いていない `BETTER_AUTH_SECRET` がアプリに届かない。マウントすると仮の値は作られないので、Docker で使う人は `web/.env` に `BETTER_AUTH_SECRET` も書く
 
 ## 9. まだ確かめていないこと
 
-- OAuth アプリに登録する送り返し先の URL。Better Auth の既定は `/api/auth/callback/github` と `/api/auth/callback/google` だが、void の文書には書かれていない
-- `AUTH_GITHUB_CLIENT_ID` などを `web/env.ts` にも書く必要があるか
 - 開発専用の画面と、対になる `.server.ts` の名前の付け方
 - 別のマシンで依存を入れたときに、pnpm が `.claude/skills/` に void の skill のリンクを作るか
 

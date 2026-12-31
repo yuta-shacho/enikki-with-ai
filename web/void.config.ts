@@ -5,6 +5,8 @@ export default defineConfig({
   routing: {
     typedRoutes: true,
   },
+  // 書いた方法だけが有効になる。メールとパスワードの登録は、"email" を書かないので止まる
+  auth: { providers: ["github", "google"] },
   worker: {
     compatibility_date: "2026-02-24",
   },
