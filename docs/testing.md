@@ -12,6 +12,7 @@
 
 - `vp test` は Node.js の上で動き、Worker は起動しない。D1 が要るテストだけ、テストの中で Miniflare を起動する
 - `vp run e2e` では、[e2e](https://e2e.com/) が `vp dev` を起動して、ブラウザと API で確かめる。`vp dev` がすでに起動していれば、そのサーバーを使う
+- `vp run e2e:agent` は、文章で頼んだ操作を AI にさせるテストだけを動かす。`vp run e2e` では動かない（5章）
 - CI でテストを回す Node.js とジョブの分け方は、[CI と CD](ci-cd.md) に書いた
 
 ## 2. どこを何で確かめるか
@@ -33,7 +34,7 @@
 - 画面の中の判断（`next` の検査、一言が140字までか）は関数に切り出して、単体で確かめる
 - コンポーネントは `react-dom/server` の `renderToStaticMarkup` で HTML にして確かめる
 - テストは確かめるコードの隣に `*.test.ts` か `*.test.tsx` で置く。`pages/` と `routes/` には置かない。void が、そこに置いたファイルを画面やルートとして扱うためだ
-- E2E は `*.e2e.ts` で置く。API のテストは `web/e2e/api/`、画面のテストは `web/e2e/pages/` に置く。CI では `vp exec e2e run e2e/api` で、API のテストだけを回す
+- E2E は `*.e2e.ts` で置く。API のテストは `web/e2e/api/`、画面のテストは `web/e2e/pages/`、AI に操作させるテストは `web/e2e/agent/` に置く。CI では `vp exec e2e run e2e/api` で、API のテストだけを回す
 
 [画面の設計](screen-design.md) の7章の場面のうち、次の5つは振り分けを決めた。残りの場面は、その画面を作る Issue で決める。
 
@@ -81,8 +82,19 @@ expect(await db.select().from(enikki)).toEqual([enikkiRow({ stamp: null, comment
 - CLI の側は、`cli/` の結合テストで確かめる
 - いまの E2E は、ログインしなくても確かめられることだけを見る。ログインは、ボタンを押すと GitHub か Google の画面へ移るところまでを確かめる
 - ブラウザは Chromium だけを使う。入っていなければ、`vp run e2e` が自動で入れる
-- 操作と確認は、locator と `expect` で書く
 - e2e は、匿名の利用状況を開発元に送る。止めるには `vp exec e2e telemetry disable` を打つ
+
+### AI に操作させるテスト
+
+操作は、ふつう locator で書く。画面の案内だけで目的の画面に着けるかを確かめたいときは、`agent.act` に文章で頼み、AI に操作させる。いまあるのは、まちがった URL を開いた人がログインの画面まで進めるかを確かめるテストだけだ。
+
+- 手元で `vp run e2e:agent` を打ったときだけ動く。CI では動かさない
+- AI は、手元に入っている Claude Code で動く。2.1.327 以上を入れ、`claude` を開いてログインしておく。使った分は Claude のプランの利用枠から引かれる
+- API キーは要らない。環境変数 `ANTHROPIC_API_KEY` があると、ログインではなくそのキーが使われ、API の料金がかかる
+- モデルは Sonnet で、`web/e2e.config.ts` に書いてある
+- 頼んだ文章と、画面の構造と文字が Anthropic に送られる。画像も、AI が求めれば送られる。本物の絵日記が出る画面では動かさない
+- できたかどうかは、URL と locator を `expect` で確かめる。`agent.assert` は AI に判定させるうえ、毎回モデルを呼ぶので使わない（7章）
+- AI の操作は `web/.e2e/cache/` に記録され、次からはモデルを呼ばずに同じ操作を繰り返す。画面が変わって記録と合わなくなると、AI が操作し直して記録を書き換える。記録を使わずに動かすには、`vp run e2e:agent --no-cache` を打つ
 
 ## 6. lint と型チェック
 
@@ -92,15 +104,18 @@ expect(await db.select().from(enikki)).toEqual([enikkiRow({ stamp: null, comment
 
 ## 7. 選ばなかった方法
 
-| 方法                                                 | 選ばなかった理由                                                     |
-| ---------------------------------------------------- | -------------------------------------------------------------------- |
-| `vi.mock()` で `void/db` を差し替える                | void の文書が勧める方法だが、SQL を確かめられない                    |
-| `@cloudflare/vitest-pool-workers`                    | 0.23.0 は Vitest 4 向けで、Vite+ の Vitest 5.1.1 では使えない        |
-| Vitest のブラウザモード                              | コンポーネントは、HTML にすれば Node.js で確かめられる               |
-| `better-sqlite3`                                     | D1 とは別の driver になり、本番と同じ書き方で確かめられない          |
-| `void/_env` の `withRuntimeEnv`                      | 動いたが、void の文書に載っていない                                  |
-| Playwright Test を残して、e2e と並べて使う           | 同じことを確かめる道具が2つになる。いまのテストはすべて e2e で書ける |
-| メールとパスワードのログインを、手元でだけ有効にする | 方法が void の文書になく、設定を間違えると本番でも有効になる         |
+| 方法                                                 | 選ばなかった理由                                                                                  |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `vi.mock()` で `void/db` を差し替える                | void の文書が勧める方法だが、SQL を確かめられない                                                 |
+| `@cloudflare/vitest-pool-workers`                    | 0.23.0 は Vitest 4 向けで、Vite+ の Vitest 5.1.1 では使えない                                     |
+| Vitest のブラウザモード                              | コンポーネントは、HTML にすれば Node.js で確かめられる                                            |
+| `better-sqlite3`                                     | D1 とは別の driver になり、本番と同じ書き方で確かめられない                                       |
+| `void/_env` の `withRuntimeEnv`                      | 動いたが、void の文書に載っていない                                                               |
+| 画面のテストをすべて `agent.act` で書く              | 画面が変わるたびにモデルを呼び、時間と利用枠を使う。決まったボタンを押すだけなら locator で書ける |
+| `agent.assert` で確かめる                            | 記録が効かず、毎回モデルを呼ぶ。同じ画面でも、判定が変わることがある                              |
+| AI の操作に API キーを使う                           | 使った分だけ料金がかかり、キーの管理も増える                                                      |
+| Playwright Test を残して、e2e と並べて使う           | 同じことを確かめる道具が2つになる。いまのテストはすべて e2e で書ける                              |
+| メールとパスワードのログインを、手元でだけ有効にする | 方法が void の文書になく、設定を間違えると本番でも有効になる                                      |
 
 ## 8. まだ確かめていないこと
 
@@ -108,3 +123,4 @@ expect(await db.select().from(enikki)).toEqual([enikkiRow({ stamp: null, comment
 - Miniflare で立てた R2 を、`void/storage` の `createStorage` に渡して使えるか
 - `createDb` が返す型と、既定の `db` の型が同じか
 - 本物の GitHub と Google でログインした状態を、保存して使い回す流れ（#65）。GitHub の応答を偽物に替えると、`browser.cookies()` で保存した Cookie を、次の実行の `browser.setCookies()` で読み込めた
+- 本物の Claude Code で `vp run e2e:agent` が通るか。モデルの応答を偽物に替えると、操作の記録と、2回目からの再生が動いた

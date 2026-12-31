@@ -113,6 +113,7 @@ GitHub と Google のそれぞれに手元用と本番用を作る。合わせ�
 | フォーマットし、lint の安全な修正をかける | `vp check --fix`           | ルート   |
 | テスト                                    | `vp test`                  | `web/`   |
 | E2E のテスト                              | `vp run e2e`               | `web/`   |
+| AI に操作させる E2E のテスト              | `vp run e2e:agent`         | `web/`   |
 | ビルド                                    | `vp build`                 | `web/`   |
 | void のコマンドを使う                     | `vpx void …`               | `web/`   |
 | 依存を入れ直す                            | `vp install`               | ルート   |
@@ -182,7 +183,7 @@ pnpm dlx --package=vite-plus@1.8.0 vp migrate --no-interactive --no-hooks --no-a
 | `web/.env`                 | 手元用の OAuth アプリの値                                             |
 | `web/.void/`               | void が作る型と、手元の D1 と R2 のデータ。消すと手元のデータも消える |
 | `cli/.dev-config/`         | 手元のサーバー用の API キー                                           |
-| `web/.e2e/`                | e2e の結果とログ                                                      |
+| `web/.e2e/`                | e2e の結果とログ、AI の操作の記録                                     |
 | `node_modules/`            | 依存の実体                                                            |
 | `.claude/skills/` のリンク | void の skill。pnpm が作り直す                                        |
 
