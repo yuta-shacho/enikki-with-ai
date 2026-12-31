@@ -7,6 +7,7 @@
     "build": "vp build",
     "preview": "vp preview",
     "e2e": "e2e run e2e/api e2e/pages",
+    "e2e:login": "e2e run e2e/login --headed",
     "e2e:agent": "e2e run e2e/agent",
     "postinstall": "void prepare"
   },
@@ -21,6 +22,7 @@
     "@e2e-dev/acp": "^0.1.5",
     "@e2e-dev/core": "^0.26.1",
     "@e2e-dev/web": "^0.17.2",
+    "@types/node": "^24.19.2",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "@void/react": "1.9.1",

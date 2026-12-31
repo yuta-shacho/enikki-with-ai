@@ -20,3 +20,4 @@ research_notes
 **/.env
 **/.env.*
 **/.dev-config
+**/.e2e-login.json
