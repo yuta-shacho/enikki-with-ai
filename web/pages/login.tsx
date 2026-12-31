@@ -3,7 +3,7 @@ import { auth } from "void/client";
 
 import type { Props } from "./login.server";
 
-export default function LoginPage({ failed }: Props) {
+export default function LoginPage({ next, retryPath, failed }: Props) {
   const [hasError, setHasError] = useState(failed);
 
   // 成功すると GitHub か Google の画面へ移る
@@ -11,8 +11,8 @@ export default function LoginPage({ failed }: Props) {
     try {
       const { error } = await auth.signIn.social({
         provider,
-        callbackURL: "/",
-        errorCallbackURL: "/login",
+        callbackURL: next,
+        errorCallbackURL: retryPath,
       });
       setHasError(error !== null);
     } catch {

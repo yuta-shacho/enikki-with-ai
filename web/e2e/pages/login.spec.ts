@@ -7,8 +7,7 @@ for (const [name, url] of [
   test(`「${name} でログイン」を押すと、${name} の画面へ移る`, async ({ page }) => {
     // 本物の画面は開かない
     await page.route(`${url}?*`, (route) => route.fulfill({ body: name }));
-    await page.goto("/");
-    await page.getByRole("link", { name: "ログイン" }).click();
+    await page.goto("/login");
     await page.getByRole("button", { name: `${name} でログイン` }).click();
     await page.waitForURL(`${url}?*`);
   });
