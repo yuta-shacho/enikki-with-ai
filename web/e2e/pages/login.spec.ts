@@ -13,6 +13,15 @@ for (const [name, url] of [
   });
 }
 
+test("ボタンを押したときに通信が切れていると、そのことが出る", async ({ page }) => {
+  await page.route("**/api/auth/sign-in/social", (route) => route.abort());
+  await page.goto("/login");
+  await page.getByRole("button", { name: "GitHub でログイン" }).click();
+  await expect(page.getByRole("alert")).toHaveText(
+    "ログインできませんでした。もう一度お試しください。",
+  );
+});
+
 test("ログインに失敗して戻ると、そのことが出る", async ({ page }) => {
   await page.goto("/login?error=access_denied");
   await expect(page.getByRole("alert")).toHaveText(

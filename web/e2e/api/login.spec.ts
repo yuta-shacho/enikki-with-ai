@@ -16,6 +16,13 @@ for (const provider of ["github", "google"]) {
   });
 }
 
+test("state が無効なまま戻ってくると、ログインの画面へ移る", async ({ request }) => {
+  const response = await request.get("/api/auth/callback/github?code=a&state=invalid", {
+    maxRedirects: 0,
+  });
+  expect(response.headers().location).toBe("/login?error=state_mismatch");
+});
+
 test("メールとパスワードでは登録できない", async ({ request, baseURL }) => {
   const response = await request.post("/api/auth/sign-up/email", {
     // Origin がないと、登録できるかを見る前に 403 で断られる

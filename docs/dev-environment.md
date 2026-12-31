@@ -88,6 +88,7 @@ docker compose up --build
 - ログインの4つの値は、1つでもないとどの画面も 500 になる
 - 要る値の名前と型は `web/env.ts` に書いてコミットする。`void secret put` は `web/env.ts` に書いた名前しか受け付けない
 - `web/env.ts` で必須にした値が本番にないと、デプロイは止まる。値を足すときは、main に入れる前に、そのブランチの `web/` で `vpx void secret put <名前>` を打つ
+- `vpx void secret put` が `Not logged in` で止まったら、案内に出る `void account login` ではなく `vpx void connect --platform cloudflare` を打つ。デプロイ先を書いた `web/.void/project.json` は git に入らないので、クローンした直後のフォルダや新しいワークツリーにはない
 
 ### OAuth アプリ
 

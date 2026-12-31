@@ -8,12 +8,17 @@ export default function LoginPage({ next, retryPath, failed }: Props) {
 
   // 成功すると GitHub か Google の画面へ移る
   const signIn = async (provider: "github" | "google") => {
-    const { error } = await auth.signIn.social({
-      provider,
-      callbackURL: next,
-      errorCallbackURL: retryPath,
-    });
-    setHasError(error !== null);
+    try {
+      const { error } = await auth.signIn.social({
+        provider,
+        callbackURL: next,
+        errorCallbackURL: retryPath,
+      });
+      setHasError(error !== null);
+    } catch {
+      // 通信が切れていると例外になる。受け止めないと画面が真っ白になる
+      setHasError(true);
+    }
   };
 
   // onClick にすると、JavaScript を読み終える前に押したときに何も起きない。form の action なら、React が読み終えたあとに送り直す
