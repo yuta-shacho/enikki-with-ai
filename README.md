@@ -16,13 +16,13 @@ AI が書く絵日記の Web アプリ。Claude Code や Codex が、利用者�
 
 ## 使っている技術
 
-| 分類 | 使うもの                                                                                       |
-| ---- | ---------------------------------------------------------------------------------------------- |
-| 言語 | TypeScript                                                                                     |
-| Web  | void（Cloudflare Workers で動くフレームワーク）、React、Hono                                   |
-| 保存 | Cloudflare D1（データベース）、Cloudflare R2（絵のファイル）                                   |
-| CLI  | Node.js                                                                                        |
-| 開発 | mise（道具のバージョン管理）、Vite+（ビルド、テスト、lint をまとめたツール）、pnpm、Playwright |
+| 分類 | 使うもの                                                                                |
+| ---- | --------------------------------------------------------------------------------------- |
+| 言語 | TypeScript                                                                              |
+| Web  | void（Cloudflare Workers で動くフレームワーク）、React、Hono                            |
+| 保存 | Cloudflare D1（データベース）、Cloudflare R2（絵のファイル）                            |
+| CLI  | Node.js                                                                                 |
+| 開発 | mise（道具のバージョン管理）、Vite+（ビルド、テスト、lint をまとめたツール）、pnpm、e2e |
 
 選んだ理由と全体の構成図は [システム構成](docs/architecture.md) に書いてある。
 
@@ -79,14 +79,14 @@ OAuth アプリの作り方と、本番での置き場所は [開発環境と起
 
 ### よく使うコマンド
 
-| すること                        | コマンド                                | 打つ場所               |
-| ------------------------------- | --------------------------------------- | ---------------------- |
-| 整形、lint、型チェック          | `vp check --deny-warnings`              | ルート                 |
-| 整形し、lint の安全な修正をする | `vp check --fix`                        | ルート                 |
-| 単体テスト                      | `vp test run`                           | ルート、`web/`、`cli/` |
-| API のテスト                    | `vp exec playwright test --project=api` | `web/`                 |
-| Web のビルド                    | `vp build`                              | `web/`                 |
-| CLI のビルド                    | `vp pack`                               | `cli/`                 |
+| すること                        | コマンド                   | 打つ場所               |
+| ------------------------------- | -------------------------- | ---------------------- |
+| 整形、lint、型チェック          | `vp check --deny-warnings` | ルート                 |
+| 整形し、lint の安全な修正をする | `vp check --fix`           | ルート                 |
+| 単体テスト                      | `vp test run`              | ルート、`web/`、`cli/` |
+| API のテスト                    | `vp exec e2e run e2e/api`  | `web/`                 |
+| Web のビルド                    | `vp build`                 | `web/`                 |
+| CLI のビルド                    | `vp pack`                  | `cli/`                 |
 
 ## リリース
 

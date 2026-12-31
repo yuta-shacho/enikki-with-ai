@@ -6,7 +6,7 @@
     "dev": "vp dev",
     "build": "vp build",
     "preview": "vp preview",
-    "e2e": "playwright test",
+    "e2e": "e2e run",
     "postinstall": "void prepare"
   },
   "dependencies": {
@@ -16,10 +16,12 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.2",
+    "@e2e-dev/core": "^0.26.1",
+    "@e2e-dev/web": "^0.17.2",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "@void/react": "1.9.1",
+    "e2e": "^0.26.1",
     "miniflare": "5.20261110.1-beta",
     "oxc-transform-react": ">=0.152.0 <0.157.0",
     "typescript": "catalog:",

@@ -96,8 +96,8 @@ jobs:
           cache: true
           run-install: false
       - run: vp install --frozen-lockfile
-      # ブラウザは入れない。画面のテストは手元だけで回す（docs/testing.md の5章）
-      - run: vp exec playwright test --project=api
+      # 画面のテストは手元だけで回す（docs/testing.md の5章）
+      - run: vp exec e2e run e2e/api
         working-directory: web
         env:
           # 仮の値。CI でログインが必要になったら、GitHub の secret から渡す形に変える

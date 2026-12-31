@@ -11,7 +11,7 @@
 ![コマンドごとのテストの流れ](diagrams/test-commands.excalidraw.svg)
 
 - `vp test` は Node.js の上で動き、Worker は起動しない。D1 が要るテストだけ、テストの中で Miniflare を起動する
-- `vp run e2e` では、Playwright Test が `vp dev` を起動して、ブラウザと API で確かめる。`vp dev` がすでに起動していれば、そのサーバーを使う
+- `vp run e2e` では、[e2e](https://e2e.com/) が `vp dev` を起動して、ブラウザと API で確かめる。`vp dev` がすでに起動していれば、そのサーバーを使う
 - CI でテストを回す Node.js とジョブの分け方は、[CI と CD](ci-cd.md) に書いた
 
 ## 2. どこを何で確かめるか
@@ -20,20 +20,20 @@
 
 ![テストの選び方](diagrams/test-decision.excalidraw.svg)
 
-| 場所                  | 確かめ方                             | 見ること                                                                             |
-| --------------------- | ------------------------------------ | ------------------------------------------------------------------------------------ |
-| `src/server/domain/`  | 単体                                 | 状態を変える関数の返り値                                                             |
-| `src/server/usecase/` | 単体                                 | 読み書きの型に Map の偽物を渡して、手順を動かす                                      |
-| `src/server/adapter/` | 結合（Miniflare）                    | SQL と表の制約が D1 で効くか                                                         |
-| `routes/api/`         | 結合（Playwright Test の `request`） | API キーを付けて送ったときの、ステータスコードと返り値                               |
-| `src/components/`     | コンポーネント                       | props に合わせて、出るボタンや文字が変わるか                                         |
-| `pages/`              | E2E                                  | 画面をまたぐ操作や、タブと再読み込みが絡む動き                                       |
-| `cli/`                | 単体、結合                           | 計算は単体で確かめる。ファイルと通信は、一時フォルダとテスト用のサーバーを相手にする |
+| 場所                  | 確かめ方                 | 見ること                                                                             |
+| --------------------- | ------------------------ | ------------------------------------------------------------------------------------ |
+| `src/server/domain/`  | 単体                     | 状態を変える関数の返り値                                                             |
+| `src/server/usecase/` | 単体                     | 読み書きの型に Map の偽物を渡して、手順を動かす                                      |
+| `src/server/adapter/` | 結合（Miniflare）        | SQL と表の制約が D1 で効くか                                                         |
+| `routes/api/`         | 結合（e2e の `request`） | API キーを付けて送ったときの、ステータスコードと返り値                               |
+| `src/components/`     | コンポーネント           | props に合わせて、出るボタンや文字が変わるか                                         |
+| `pages/`              | E2E                      | 画面をまたぐ操作や、タブと再読み込みが絡む動き                                       |
+| `cli/`                | 単体、結合               | 計算は単体で確かめる。ファイルと通信は、一時フォルダとテスト用のサーバーを相手にする |
 
 - 画面の中の判断（`next` の検査、一言が140字までか）は関数に切り出して、単体で確かめる
 - コンポーネントは `react-dom/server` の `renderToStaticMarkup` で HTML にして確かめる
 - テストは確かめるコードの隣に `*.test.ts` か `*.test.tsx` で置く。`pages/` と `routes/` には置かない。void が、そこに置いたファイルを画面やルートとして扱うためだ
-- E2E は `*.spec.ts` で置く。API のテストは `web/e2e/api/`、画面のテストは `web/e2e/pages/` に置く。Playwright のプロジェクトも `api` と `pages` に分け、CI では `api` だけを回す
+- E2E は `*.e2e.ts` で置く。API のテストは `web/e2e/api/`、画面のテストは `web/e2e/pages/` に置く。CI では `vp exec e2e run e2e/api` で、API のテストだけを回す
 
 [画面の設計](screen-design.md) の7章の場面のうち、次の5つは振り分けを決めた。残りの場面は、その画面を作る Issue で決める。
 
@@ -74,34 +74,37 @@ expect(await db.select().from(enikki)).toEqual([enikkiRow({ stamp: null, comment
 
 ## 5. E2E とログイン
 
-[開発環境と起動手順](dev-environment.md) の5章の手順のうち、ログイン（2）と、手元の `enikki` での提出（4）は手で行い、残りは Playwright Test で自動にする。
+[開発環境と起動手順](dev-environment.md) の5章の手順のうち、ログイン（2）と、手元の `enikki` での提出（4）は手で行い、残りは e2e で自動にする。
 
-- ログインは手で1回だけする。ログインした状態を Playwright の `storageState` としてファイルに保存して使い回し、そのファイルは git に入れない
+- ログインは手で1回だけする。ログインした状態の Cookie をファイルに保存して使い回し、そのファイルは git に入れない。e2e の `session.save()` は1回の実行が終わると消えるので、保存と読み込みは自分で書く（#65）
 - GitHub と Google のログインは自動にしない。自動にすると、本物のアカウントのパスワードをテストに持たせることになる
 - CLI の側は、`cli/` の結合テストで確かめる
-- ログインした状態を保存する準備は、まだない（#65）。いまの E2E は、ログインしなくても確かめられることだけを見る。ログインは、ボタンを押すと GitHub か Google の画面へ移るところまでを確かめる
-- ブラウザは Chromium だけを使う。最初に1回、`vpx playwright install chromium` で入れる
+- いまの E2E は、ログインしなくても確かめられることだけを見る。ログインは、ボタンを押すと GitHub か Google の画面へ移るところまでを確かめる
+- ブラウザは Chromium だけを使う。入っていなければ、`vp run e2e` が自動で入れる
+- 操作と確認は、locator と `expect` で書く
+- e2e は、匿名の利用状況を開発元に送る。止めるには `vp exec e2e telemetry disable` を打つ
 
 ## 6. lint と型チェック
 
 - テストのファイルにも、ほかのコードと同じ lint のルールを当てる
-- `web/e2e/` と `web/playwright.config.ts` も、`web/tsconfig.json` の `include` に入れて型チェックする
+- `web/e2e/` と `web/e2e.config.ts` も、`web/tsconfig.json` の `include` に入れて型チェックする
 - `web/tsconfig.json` には Node.js の型が入っていないので、テストで `node:fs` を使うと型チェックが通らない。ファイルは Vite の `import.meta.glob` で読む
 
 ## 7. 選ばなかった方法
 
-| 方法                                                 | 選ばなかった理由                                              |
-| ---------------------------------------------------- | ------------------------------------------------------------- |
-| `vi.mock()` で `void/db` を差し替える                | void の文書が勧める方法だが、SQL を確かめられない             |
-| `@cloudflare/vitest-pool-workers`                    | 0.23.0 は Vitest 4 向けで、Vite+ の Vitest 5.1.1 では使えない |
-| Vitest のブラウザモード                              | コンポーネントは、HTML にすれば Node.js で確かめられる        |
-| `better-sqlite3`                                     | D1 とは別の driver になり、本番と同じ書き方で確かめられない   |
-| `void/_env` の `withRuntimeEnv`                      | 動いたが、void の文書に載っていない                           |
-| メールとパスワードのログインを、手元でだけ有効にする | 方法が void の文書になく、設定を間違えると本番でも有効になる  |
+| 方法                                                 | 選ばなかった理由                                                     |
+| ---------------------------------------------------- | -------------------------------------------------------------------- |
+| `vi.mock()` で `void/db` を差し替える                | void の文書が勧める方法だが、SQL を確かめられない                    |
+| `@cloudflare/vitest-pool-workers`                    | 0.23.0 は Vitest 4 向けで、Vite+ の Vitest 5.1.1 では使えない        |
+| Vitest のブラウザモード                              | コンポーネントは、HTML にすれば Node.js で確かめられる               |
+| `better-sqlite3`                                     | D1 とは別の driver になり、本番と同じ書き方で確かめられない          |
+| `void/_env` の `withRuntimeEnv`                      | 動いたが、void の文書に載っていない                                  |
+| Playwright Test を残して、e2e と並べて使う           | 同じことを確かめる道具が2つになる。いまのテストはすべて e2e で書ける |
+| メールとパスワードのログインを、手元でだけ有効にする | 方法が void の文書になく、設定を間違えると本番でも有効になる         |
 
 ## 8. まだ確かめていないこと
 
 - Miniflare 5 はベータ版だ。`miniflare` は、void 1.9.1 が求める範囲（`^5.20261110.1-beta`）の下限の `5.20261110.1-beta` に固定した。void を上げるときは、`miniflare` も一緒に上げる
 - Miniflare で立てた R2 を、`void/storage` の `createStorage` に渡して使えるか
 - `createDb` が返す型と、既定の `db` の型が同じか
-- ログインした状態を保存して使い回す流れ
+- 本物の GitHub と Google でログインした状態を、保存して使い回す流れ（#65）。GitHub の応答を偽物に替えると、`browser.cookies()` で保存した Cookie を、次の実行の `browser.setCookies()` で読み込めた
