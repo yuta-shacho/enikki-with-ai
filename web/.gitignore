@@ -9,6 +9,5 @@ dist
 *.tsbuildinfo
 .DS_Store
 
-# Playwright Test の結果
-test-results
-playwright-report
+# e2e の結果とログ
+.e2e

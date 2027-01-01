@@ -96,8 +96,8 @@ jobs:
           cache: true
           run-install: false
       - run: vp install --frozen-lockfile
-      # ブラウザは入れない。画面のテストは手元だけで回す（docs/testing.md の5章）
-      - run: vp exec playwright test --project=api
+      # 画面のテストは手元だけで回す（docs/testing.md の5章）
+      - run: vp exec e2e run e2e/api
         working-directory: web
         env:
           # 仮の値。CI でログインが必要になったら、GitHub の secret から渡す形に変える
@@ -105,6 +105,11 @@ jobs:
           AUTH_GITHUB_CLIENT_SECRET: dummy
           AUTH_GOOGLE_CLIENT_ID: dummy
           AUTH_GOOGLE_CLIENT_SECRET: dummy
+          E2E_TELEMETRY_DISABLED: "1"
+      # e2e は vp dev の出力をファイルにだけ書く。500 の原因は、ここに出す
+      - if: failure()
+        run: cat .e2e/logs/app.log
+        working-directory: web
 
   build:
     needs: changes

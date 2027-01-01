@@ -21,6 +21,6 @@
     "queues",
     "db",
     "e2e",
-    "playwright.config.ts"
+    "e2e.config.ts"
   ]
 }

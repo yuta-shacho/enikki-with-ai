@@ -8,6 +8,9 @@ allowBuilds:
   sharp: true
   void: true
   workerd: true
+# Claude Code の本体。300MB を超え、使うのは手元の `vp run e2e:agent` だけなので、入れずに手元の claude を使う（docs/testing.md の5章）
+ignoredOptionalDependencies:
+  - "@anthropic-ai/claude-agent-sdk-*"
 overrides:
   vite@*: "catalog:"
 permissions:

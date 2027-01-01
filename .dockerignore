@@ -8,8 +8,7 @@ research_notes
 
 **/node_modules
 **/dist
-**/test-results
-**/playwright-report
+**/.e2e
 
 # 手元のデータ
 **/.void
