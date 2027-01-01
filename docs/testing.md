@@ -88,7 +88,7 @@ expect(await db.select().from(enikki)).toEqual([enikkiRow({ stamp: null, comment
 
 操作は、ふつう locator で書く。画面の案内だけで目的の画面に着けるかを確かめたいときは、`agent.act` に文章で頼み、AI に操作させる。いまあるのは、まちがった URL を開いた人がログインの画面まで進めるかを確かめるテストだけだ。
 
-- 手元で `vp run e2e:agent` を打ったときだけ動く。CI では動かさない
+- 手元で `vp run e2e:agent` を打って動かす。CI では動かさない。`vp exec e2e run` をフォルダを付けずに打つと、このテストも動き、利用枠を使う
 - AI は、手元に入っている Claude Code で動く。2.1.327 以上を入れ、`claude` を開いてログインしておく。使った分は Claude のプランの利用枠から引かれる
 - API キーは要らない。環境変数 `ANTHROPIC_API_KEY` があると、ログインではなくそのキーが使われ、API の料金がかかる
 - モデルは Sonnet で、`web/e2e.config.ts` に書いてある
@@ -96,6 +96,7 @@ expect(await db.select().from(enikki)).toEqual([enikkiRow({ stamp: null, comment
 - AI は URL を直接開くことも、前の画面へ戻ることもできる。画面の案内が消えても通ってしまうので、どちらかをしたら `onAction` でテストを落とす
 - できたかどうかは、URL と locator を `expect` で確かめる。`agent.assert` は AI に判定させるうえ、毎回モデルを呼ぶので使わない（7章）
 - AI の操作は `web/.e2e/cache/` に記録され、次からはモデルを呼ばずに同じ操作を繰り返す。画面が変わって記録と合わなくなると、AI が操作し直して記録を書き換える。記録を使わずに動かすには、`vp run e2e:agent --no-cache` を打つ
+- 記録は git に入れない。このテストは手元でしか動かさず、記録がなければ AI が操作して作り直すためだ
 
 ## 6. lint と型チェック
 
