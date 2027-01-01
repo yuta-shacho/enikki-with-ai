@@ -34,7 +34,7 @@
 - 画面の中の判断（`next` の検査、一言が140字までか）は関数に切り出して、単体で確かめる
 - コンポーネントは `react-dom/server` の `renderToStaticMarkup` で HTML にして確かめる
 - テストは確かめるコードの隣に `*.test.ts` か `*.test.tsx` で置く。`pages/` と `routes/` には置かない。void が、そこに置いたファイルを画面やルートとして扱うためだ
-- E2E は `*.e2e.ts` で置く。API のテストは `web/e2e/api/`、画面のテストは `web/e2e/pages/`、AI に操作させるテストは `web/e2e/agent/` に置く。CI では `vp exec e2e run e2e/api` で、API のテストだけを回す
+- E2E は `*.e2e.ts` で置く。API のテストは `web/e2e/api/`、画面のテストは `web/e2e/pages/`、AI に操作させるテストは `web/e2e/agent/` に置く。`web/e2e/login/` は、ログインした状態を保存するためだけに使う（5章）。CI では `vp exec e2e run e2e/api` で、API のテストだけを回す
 
 [画面の設計](screen-design.md) の7章の場面のうち、次の5つは振り分けを決めた。残りの場面は、その画面を作る Issue で決める。
 
@@ -77,12 +77,26 @@ expect(await db.select().from(enikki)).toEqual([enikkiRow({ stamp: null, comment
 
 [開発環境と起動手順](dev-environment.md) の5章の手順のうち、ログイン（2）と、手元の `enikki` での提出（4）は手で行い、残りは e2e で自動にする。
 
-- ログインは手で1回だけする。ログインした状態の Cookie をファイルに保存して使い回し、そのファイルは git に入れない。e2e の `session.save()` は1回の実行が終わると消えるので、保存と読み込みは自分で書く（#65）
 - GitHub と Google のログインは自動にしない。自動にすると、本物のアカウントのパスワードをテストに持たせることになる
 - CLI の側は、`cli/` の結合テストで確かめる
-- いまの E2E は、ログインしなくても確かめられることだけを見る。ログインは、ボタンを押すと GitHub か Google の画面へ移るところまでを確かめる
+- ログインは、ボタンを押すと GitHub か Google の画面へ移るところまでを自動で確かめる。ログインしたあとの画面は、手でログインして保存した状態を使って確かめる
 - ブラウザは Chromium だけを使う。入っていなければ、`vp run e2e` が自動で入れる
 - e2e は、匿名の利用状況を開発元に送る。CI では環境変数 `E2E_TELEMETRY_DISABLED` で止めた。手元で止めるには `vp exec e2e telemetry disable` を打つ
+
+### ログインした状態を使い回す
+
+ログインは手で1回だけして、その状態を次からの E2E で使い回す。
+
+1. `web/.env` に手元用の OAuth アプリの値を書く（[開発環境と起動手順](dev-environment.md) の3章）
+2. `web/` で `vp run e2e:login` を打つ。ブラウザが開くので、5分以内にログインする。ログインすると、状態が `web/.e2e-login.json` に保存され、ブラウザは閉じる
+
+- ログインが要るテストは、`@e2e-dev/web` の `test` の代わりに `web/e2e/saved-login.ts` の `test` で書き、`loginUser` を受け取る。`loginUser.name` に、ログインしている利用者の名前が入っている
+- 保存していなければ、そのテストは飛ばされる。CI でも、保存したファイルがないので飛ばされる
+- 7日間使わないとログインが切れる。切れるとテストが落ちて、保存し直すように出る。`web/.void/` を消したときも同じだ
+- 別のワークツリーの `vp dev` が動いていると、E2E はそのサーバーを使うので、切れていないログインでも落ちる。保存し直すと、使えるログインを上書きしてしまう。保存し直す前に、5173 番で動いているのがこのワークツリーの `vp dev` かを確かめる
+- 保存するのは、このアプリの Cookie だけだ。GitHub と Google の Cookie は入らない
+- `web/.e2e-login.json` があれば、手元のサーバーにその人として入れる。git にも Docker イメージにも入れない
+- e2e の `session.save()` は1回の実行が終わると消えるので、保存と読み込みは自分で書いた
 
 ### AI に操作させるテスト
 
@@ -102,7 +116,7 @@ expect(await db.select().from(enikki)).toEqual([enikkiRow({ stamp: null, comment
 
 - テストのファイルにも、ほかのコードと同じ lint のルールを当てる
 - `web/e2e/` と `web/e2e.config.ts` も、`web/tsconfig.json` の `include` に入れて型チェックする
-- `web/tsconfig.json` には Node.js の型が入っていないので、テストで `node:fs` を使うと型チェックが通らない。ファイルは Vite の `import.meta.glob` で読む
+- `src/` のテストでファイルを読むときは、`node:fs` ではなく Vite の `import.meta.glob` を使う。`web/` には `void` を通して Node.js の型も入るので、`node:fs` を使っても型チェックでは気づけない
 
 ## 7. 選ばなかった方法
 
@@ -124,5 +138,4 @@ expect(await db.select().from(enikki)).toEqual([enikkiRow({ stamp: null, comment
 - Miniflare 5 はベータ版だ。`miniflare` は、void 1.9.1 が求める範囲（`^5.20261110.1-beta`）の下限の `5.20261110.1-beta` に固定した。void を上げるときは、`miniflare` も一緒に上げる
 - Miniflare で立てた R2 を、`void/storage` の `createStorage` に渡して使えるか
 - `createDb` が返す型と、既定の `db` の型が同じか
-- 本物の GitHub と Google でログインした状態を、保存して使い回す流れ（#65）。GitHub の応答を偽物に替えると、`browser.cookies()` で保存した Cookie を、次の実行の `browser.setCookies()` で読み込めた
-- 本物の Claude Code で `vp run e2e:agent` が通るか。モデルの応答を偽物に替えると、操作の記録と、2回目からの再生が動いた
+- 本物の Google で、`vp run e2e:login` を使って状態を保存できるか。GitHub では、保存と、次の実行での使い回しが動いた。Google は自動操作のブラウザでのログインを断ることがある。そのときは GitHub でログインする

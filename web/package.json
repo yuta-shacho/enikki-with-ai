@@ -7,6 +7,7 @@
     "build": "vp build",
     "preview": "vp preview",
     "e2e": "e2e run e2e/api e2e/pages",
+    "e2e:login": "e2e run e2e/login --headed",
     "e2e:agent": "e2e run e2e/agent",
     "postinstall": "void prepare"
   },

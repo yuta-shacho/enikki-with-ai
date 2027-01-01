@@ -1,5 +1,6 @@
-import { test } from "@e2e-dev/web";
 import { expect } from "e2e";
+
+import { test } from "../saved-login";
 
 for (const [name, url] of [
   ["GitHub", "https://github.com/login/oauth/authorize"],
@@ -28,4 +29,10 @@ test("ログインに失敗して戻ると、そのことが出る", async ({ ap
   await expect(screen.getByRole("alert")).toHaveText(
     "ログインできませんでした。もう一度お試しください。",
   );
+});
+
+test("ログインしたまま /login を開くと、/ へ移る", async ({ app, browser, loginUser, screen }) => {
+  await app.open("/login");
+  await expect(browser).toHaveURL("/");
+  await expect(screen.getByText(`${loginUser.name} さんでログインしています。`)).toBeVisible();
 });

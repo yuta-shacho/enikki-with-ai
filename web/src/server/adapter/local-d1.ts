@@ -1,7 +1,7 @@
 // テストで使う手元の D1。Miniflare で立てて db/migrations を当てる（docs/testing.md）
 import { Miniflare, convertV4MiniflareOptions } from "miniflare";
 
-// web の型には Node.js が入っていないので、node:fs ではなく Vite で SQL を読む
+// SQL は node:fs ではなく Vite で読む（docs/testing.md の6章）
 const migrations = import.meta.glob<string>("../../../db/migrations/*.sql", {
   query: "?raw",
   import: "default",

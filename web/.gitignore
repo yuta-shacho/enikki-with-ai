@@ -11,3 +11,6 @@ dist
 
 # e2e の結果とログ
 .e2e
+
+# E2E で使い回すログイン。セッションの Cookie が入っている
+.e2e-login.json
