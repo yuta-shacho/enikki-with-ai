@@ -20,6 +20,7 @@ it.each([
   "/\t/evil.example",
   "/\n/evil.example",
   "/.//evil.example",
+  "//AAAAAAAAAAAAmailto:a@next.invalid/",
 ])("%j は / に置きかえる", (next) => {
   expect(toNextPath(next)).toBe("/");
 });

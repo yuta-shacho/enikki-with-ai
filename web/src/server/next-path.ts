@@ -12,7 +12,7 @@ export function toNextPath(next: string | undefined): string {
   if (url?.origin !== origin) {
     return "/";
   }
-  const path = url.href.slice(origin.length);
+  const path = url.pathname + url.search + url.hash;
   return path.startsWith("//") ? "/" : path;
 }
 
