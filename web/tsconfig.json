@@ -10,5 +10,17 @@
     "types": ["void/env"],
     "jsx": "react-jsx"
   },
-  "include": ["auth.ts", "env.ts", "src", "pages", "routes", "middleware", "crons", "queues", "db"]
+  "include": [
+    "auth.ts",
+    "env.ts",
+    "src",
+    "pages",
+    "routes",
+    "middleware",
+    "crons",
+    "queues",
+    "db",
+    "e2e",
+    "e2e.config.ts"
+  ]
 }

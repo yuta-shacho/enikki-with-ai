@@ -239,9 +239,6 @@ importers:
       '@e2e-dev/web':
         specifier: ^0.17.2
         version: 0.17.2(@e2e-dev/core@0.26.1)(e2e@0.26.1)
-      '@types/node':
-        specifier: ^24.19.2
-        version: 24.19.2
       '@types/react':
         specifier: ^19.2.14
         version: 19.3.0

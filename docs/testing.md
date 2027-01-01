@@ -112,8 +112,8 @@ expect(await db.select().from(enikki)).toEqual([enikkiRow({ stamp: null, comment
 ## 6. lint と型チェック
 
 - テストのファイルにも、ほかのコードと同じ lint のルールを当てる
-- `web/e2e/` と `web/e2e.config.ts` は、`web/e2e/tsconfig.json` で型チェックする。ログインした状態をファイルに読み書きするので、ここだけ Node.js の型を入れた
-- `web/tsconfig.json` には Node.js の型が入っていないので、`src/` のテストで `node:fs` を使うと型チェックが通らない。ファイルは Vite の `import.meta.glob` で読む
+- `web/e2e/` と `web/e2e.config.ts` も、`web/tsconfig.json` の `include` に入れて型チェックする
+- `src/` のテストでファイルを読むときは、`node:fs` ではなく Vite の `import.meta.glob` を使う。`web/` には `void` を通して Node.js の型も入るので、`node:fs` を使っても型チェックでは気づけない
 
 ## 7. 選ばなかった方法
 
