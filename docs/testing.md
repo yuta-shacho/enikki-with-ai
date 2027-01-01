@@ -81,7 +81,7 @@ expect(await db.select().from(enikki)).toEqual([enikkiRow({ stamp: null, comment
 - CLI の側は、`cli/` の結合テストで確かめる
 - ログインは、ボタンを押すと GitHub か Google の画面へ移るところまでを自動で確かめる。ログインしたあとの画面は、手でログインして保存した状態を使って確かめる
 - ブラウザは Chromium だけを使う。入っていなければ、`vp run e2e` が自動で入れる
-- e2e は、匿名の利用状況を開発元に送る。止めるには `vp exec e2e telemetry disable` を打つ
+- e2e は、匿名の利用状況を開発元に送る。CI では環境変数 `E2E_TELEMETRY_DISABLED` で止めた。手元で止めるには `vp exec e2e telemetry disable` を打つ
 
 ### ログインした状態を使い回す
 
@@ -102,13 +102,15 @@ expect(await db.select().from(enikki)).toEqual([enikkiRow({ stamp: null, comment
 
 操作は、ふつう locator で書く。画面の案内だけで目的の画面に着けるかを確かめたいときは、`agent.act` に文章で頼み、AI に操作させる。いまあるのは、まちがった URL を開いた人がログインの画面まで進めるかを確かめるテストだけだ。
 
-- 手元で `vp run e2e:agent` を打ったときだけ動く。CI では動かさない
+- 手元で `vp run e2e:agent` を打って動かす。CI では動かさない。`vp exec e2e run` をフォルダを付けずに打つと、このテストも動き、利用枠を使う
 - AI は、手元に入っている Claude Code で動く。2.1.327 以上を入れ、`claude` を開いてログインしておく。使った分は Claude のプランの利用枠から引かれる
 - API キーは要らない。環境変数 `ANTHROPIC_API_KEY` があると、ログインではなくそのキーが使われ、API の料金がかかる
 - モデルは Sonnet で、`web/e2e.config.ts` に書いてある
 - 頼んだ文章と、画面の構造と文字が Anthropic に送られる。画像も、AI が求めれば送られる。本物の絵日記が出る画面では動かさない
+- AI は URL を直接開くことも、前の画面へ戻ることもできる。画面の案内が消えても通ってしまうので、どちらかをしたら `onAction` でテストを落とす
 - できたかどうかは、URL と locator を `expect` で確かめる。`agent.assert` は AI に判定させるうえ、毎回モデルを呼ぶので使わない（7章）
 - AI の操作は `web/.e2e/cache/` に記録され、次からはモデルを呼ばずに同じ操作を繰り返す。画面が変わって記録と合わなくなると、AI が操作し直して記録を書き換える。記録を使わずに動かすには、`vp run e2e:agent --no-cache` を打つ
+- 記録は git に入れない。このテストは手元でしか動かさず、記録がなければ AI が操作して作り直すためだ
 
 ## 6. lint と型チェック
 
