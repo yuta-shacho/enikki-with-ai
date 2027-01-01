@@ -137,4 +137,3 @@ expect(await db.select().from(enikki)).toEqual([enikkiRow({ stamp: null, comment
 - Miniflare で立てた R2 を、`void/storage` の `createStorage` に渡して使えるか
 - `createDb` が返す型と、既定の `db` の型が同じか
 - 本物の GitHub と Google で、`vp run e2e:login` を使って状態を保存できるか。GitHub の応答を偽物に替えると、保存と、次の実行での使い回しが動いた。Google は、自動操作のブラウザでのログインを断ることがある。そのときは GitHub でログインする
-- 本物の Claude Code で `vp run e2e:agent` が通るか。モデルの応答を偽物に替えると、操作の記録と、2回目からの再生が動いた
