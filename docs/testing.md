@@ -82,7 +82,7 @@ expect(await db.select().from(enikki)).toEqual([enikkiRow({ stamp: null, comment
 - CLI の側は、`cli/` の結合テストで確かめる
 - いまの E2E は、ログインしなくても確かめられることだけを見る。ログインは、ボタンを押すと GitHub か Google の画面へ移るところまでを確かめる
 - ブラウザは Chromium だけを使う。入っていなければ、`vp run e2e` が自動で入れる
-- e2e は、匿名の利用状況を開発元に送る。止めるには `vp exec e2e telemetry disable` を打つ
+- e2e は、匿名の利用状況を開発元に送る。CI では環境変数 `E2E_TELEMETRY_DISABLED` で止めた。手元で止めるには `vp exec e2e telemetry disable` を打つ
 
 ### AI に操作させるテスト
 

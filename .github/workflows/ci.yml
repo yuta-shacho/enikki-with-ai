@@ -105,6 +105,11 @@ jobs:
           AUTH_GITHUB_CLIENT_SECRET: dummy
           AUTH_GOOGLE_CLIENT_ID: dummy
           AUTH_GOOGLE_CLIENT_SECRET: dummy
+          E2E_TELEMETRY_DISABLED: "1"
+      # e2e は vp dev の出力をファイルにだけ書く。500 の原因は、ここに出す
+      - if: failure()
+        run: cat .e2e/logs/app.log
+        working-directory: web
 
   build:
     needs: changes
