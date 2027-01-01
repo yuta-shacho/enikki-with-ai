@@ -137,5 +137,4 @@ expect(await db.select().from(enikki)).toEqual([enikkiRow({ stamp: null, comment
 
 - Miniflare 5 はベータ版だ。`miniflare` は、void 1.9.1 が求める範囲（`^5.20261110.1-beta`）の下限の `5.20261110.1-beta` に固定した。void を上げるときは、`miniflare` も一緒に上げる
 - Miniflare で立てた R2 を、`void/storage` の `createStorage` に渡して使えるか
-- `createDb` が返す型と、既定の `db` の型が同じか
 - 本物の Google で、`vp run e2e:login` を使って状態を保存できるか。GitHub では、保存と、次の実行での使い回しが動いた。Google は自動操作のブラウザでのログインを断ることがある。そのときは GitHub でログインする
