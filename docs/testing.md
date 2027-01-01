@@ -93,6 +93,7 @@ expect(await db.select().from(enikki)).toEqual([enikkiRow({ stamp: null, comment
 - API キーは要らない。環境変数 `ANTHROPIC_API_KEY` があると、ログインではなくそのキーが使われ、API の料金がかかる
 - モデルは Sonnet で、`web/e2e.config.ts` に書いてある
 - 頼んだ文章と、画面の構造と文字が Anthropic に送られる。画像も、AI が求めれば送られる。本物の絵日記が出る画面では動かさない
+- AI は URL を直接開くことも、前の画面へ戻ることもできる。画面の案内が消えても通ってしまうので、どちらかをしたら `onAction` でテストを落とす
 - できたかどうかは、URL と locator を `expect` で確かめる。`agent.assert` は AI に判定させるうえ、毎回モデルを呼ぶので使わない（7章）
 - AI の操作は `web/.e2e/cache/` に記録され、次からはモデルを呼ばずに同じ操作を繰り返す。画面が変わって記録と合わなくなると、AI が操作し直して記録を書き換える。記録を使わずに動かすには、`vp run e2e:agent --no-cache` を打つ
 
