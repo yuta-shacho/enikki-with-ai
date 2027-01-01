@@ -93,6 +93,7 @@ expect(await db.select().from(enikki)).toEqual([enikkiRow({ stamp: null, comment
 - ログインが要るテストは、`@e2e-dev/web` の `test` の代わりに `web/e2e/saved-login.ts` の `test` で書き、`loginUser` を受け取る。`loginUser.name` に、ログインしている利用者の名前が入っている
 - 保存していなければ、そのテストは飛ばされる。CI でも、保存したファイルがないので飛ばされる
 - 7日間使わないとログインが切れる。切れるとテストが落ちて、保存し直すように出る。`web/.void/` を消したときも同じだ
+- 別のワークツリーの `vp dev` が動いていると、E2E はそのサーバーを使うので、切れていないログインでも落ちる。保存し直すと、使えるログインを上書きしてしまう。保存し直す前に、5173 番で動いているのがこのワークツリーの `vp dev` かを確かめる
 - 保存するのは、このアプリの Cookie だけだ。GitHub と Google の Cookie は入らない
 - `web/.e2e-login.json` があれば、手元のサーバーにその人として入れる。git にも Docker イメージにも入れない
 - e2e の `session.save()` は1回の実行が終わると消えるので、保存と読み込みは自分で書いた

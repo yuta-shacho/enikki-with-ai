@@ -26,7 +26,9 @@ export const test = base.extend<{ loginUser: { name: string } }>({
     });
     const session = await response.json<{ user: { name: string } } | null>();
     if (session === null) {
-      throw new Error("保存したログインが切れている。`vp run e2e:login` で保存し直す");
+      throw new Error(
+        "5173 番で動いている `vp dev` では、保存したログインが使えない。別のワークツリーの `vp dev` なら、止めてやり直す。そうでなければ切れているので、`vp run e2e:login` で保存し直す",
+      );
     }
     await provide(session.user);
   },
